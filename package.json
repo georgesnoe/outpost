@@ -4,10 +4,8 @@
   "description": "Cross-platform standalone Outpost MCP server",
   "license": "MIT",
   "type": "module",
-  "bin": {
-    "outpost": "./bin/outpost.js"
-  },
-  "files": ["bin/outpost.js", "README.md", "LICENSE"],
+  "bin": "./outpost.js",
+  "files": ["outpost.js", "bin/outpost.js", "README.md", "LICENSE"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/georgesnoe/outpost.git"
