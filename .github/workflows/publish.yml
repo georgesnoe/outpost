@@ -144,9 +144,18 @@ jobs:
               mv "$dir/outpost" "$dir/bin/outpost"
               chmod +x "$dir/bin/outpost"
             fi
-            (cd "$dir" && npm publish --access public --provenance)
+            if npm view "@georgesnoe/outpost-$variant@$VERSION" version >/dev/null 2>&1; then
+              echo "Already published: @georgesnoe/outpost-$variant@$VERSION"
+            else
+              (cd "$dir" && npm publish --access public --provenance)
+            fi
           done
       - name: Publish main package
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance
+        run: |
+          if npm view "@georgesnoe/outpost@$VERSION" version >/dev/null 2>&1; then
+            echo "Already published: @georgesnoe/outpost@$VERSION"
+          else
+            npm publish --access public --provenance
+          fi
