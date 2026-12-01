@@ -44,32 +44,65 @@ default.
 | `bun run format`       | Format the project with Prettier                        |
 | `bun run lint`         | Lint with ESLint                                        |
 
-## Single-file binary
+## Install from npm
+
+Outpost is distributed through npm as a platform-specific standalone executable.
+Install it globally with either package manager:
 
 ```bash
-npm run build:binary
+npm install --global @georgesnoe/outpost
+# or
+bun add --global @georgesnoe/outpost
 ```
 
-The build script:
+Then start it from any directory with `outpost`. npm/Bun selects the matching
+OS, CPU and (on Linux) libc package. The standalone executable does not need a
+language runtime. The small npm launcher needs Node.js 20+; the ARMv7 fallback
+needs Node.js 22.13+ to run the bundled Nitro server.
 
-1. Builds Nitro with the `bun` preset and inlined static assets.
-2. Compiles the server into `dist/outpost` (`.exe` on Windows).
-3. Reads configuration at runtime from `~/.config/outpost/config.json`, so
-   no `.env`, `node_modules` or `.output` directory is needed at runtime.
+## Platform support
 
-Run it from any directory:
+| OS | CPU | Runtime / libc |
+| --- | --- | --- |
+| Linux | x64 | Standalone, glibc |
+| Linux | arm64 (AArch64) | Standalone, glibc |
+| Linux | armv7 (32-bit ARM) | Node.js 22.13+ fallback, glibc |
+| Linux | x64 | Standalone, musl (Alpine) |
+| Linux | arm64 (AArch64) | Standalone, musl |
+| macOS | x64 (Intel) | Standalone |
+| macOS | arm64 (Apple Silicon) | Standalone |
+| Windows | x64 | Standalone |
+| Windows | arm64 (Windows on ARM) | Standalone |
+
+ARMv6, 32-bit ARM musl, and architectures not listed above are not currently
+supported by Bun's compiler or the Node.js ARMv7 fallback. These are upstream
+runtime/toolchain limitations; the workflow does not publish binaries that
+would be incompatible with those machines.
+
+## Release automation
+
+GitHub Actions runs a build check on pushes to `main` and pull requests. To
+publish a release, create an npm granular access token with publish permission,
+add it to the GitHub repository secrets as `NPM_TOKEN`, then push a semantic
+version tag such as `v0.1.0`. The `publish.yml` workflow builds eight
+standalone binaries plus the ARMv7 Node.js fallback, publishes all nine
+platform packages, and finally publishes the main package. Versions are taken
+from the tag.
+
+The npm scope in this repository is `@georgesnoe`; the npm account or
+organization controlling that scope must own these package names. If your npm
+scope differs, update the names in `package.json`, `bin/outpost.js`, and
+`.github/workflows/publish.yml` before the first release.
+
+## Build a binary locally
 
 ```bash
-./dist/outpost
-PORT=8080 ./dist/outpost      # override the port at runtime
+bun run build:binary
 ```
 
-Optional build variables:
-
-- `BINARY_TARGET` — Bun compile target, e.g. `bun-linux-x64`, `bun-darwin-arm64`,
-  `bun-windows-x64`. Defaults to the current platform. A binary is only
-  portable to the OS/architecture it was built for.
-- `BINARY_NAME` — output name without extension (default `outpost`).
+Set `BINARY_TARGET` to cross-compile one of the standalone targets above, for
+example `BINARY_TARGET=bun-linux-arm64 bun run build:binary`. The output is
+written to `dist/outpost` (`.exe` on Windows).
 
 ## Configuration
 

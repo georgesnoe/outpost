@@ -1,7 +1,35 @@
 {
-  "name": "outpost-backend",
-  "private": true,
+  "name": "@georgesnoe/outpost",
+  "version": "0.1.0",
+  "description": "Cross-platform standalone Outpost MCP server",
+  "license": "MIT",
   "type": "module",
+  "bin": {
+    "outpost": "./bin/outpost.js"
+  },
+  "files": ["bin/outpost.js", "README.md", "LICENSE"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/georgesnoe/outpost.git"
+  },
+  "homepage": "https://github.com/georgesnoe/outpost#readme",
+  "bugs": {
+    "url": "https://github.com/georgesnoe/outpost/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "@georgesnoe/outpost-linux-x64": "0.1.0",
+    "@georgesnoe/outpost-linux-arm64": "0.1.0",
+    "@georgesnoe/outpost-linux-arm": "0.1.0",
+    "@georgesnoe/outpost-linux-x64-musl": "0.1.0",
+    "@georgesnoe/outpost-linux-arm64-musl": "0.1.0",
+    "@georgesnoe/outpost-darwin-x64": "0.1.0",
+    "@georgesnoe/outpost-darwin-arm64": "0.1.0",
+    "@georgesnoe/outpost-win32-x64": "0.1.0",
+    "@georgesnoe/outpost-win32-arm64": "0.1.0"
+  },
   "scripts": {
     "dev": "nitro dev",
     "build": "nitro build",
@@ -12,28 +40,28 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "format": "prettier write .",
-    "lint": "eslint ."
-  },
-  "dependencies": {
-    "@better-auth/cimd": "^1.7.25",
-    "@better-auth/mcp": "^1.7.25",
-    "@modelcontextprotocol/server": "^2.4.0",
-    "better-auth": "^1.7.25",
-    "dotenv": "^18.0.10",
-    "drizzle-orm": "^1.0.0-rc.5",
-    "nitro": "^3.0.261103-rc",
-    "zod": "^4.6.7"
+    "lint": "eslint .",
+    "prepublishOnly": "node --check bin/outpost.js"
   },
   "devDependencies": {
+    "@better-auth/cimd": "^1.7.25",
+    "@better-auth/mcp": "^1.7.25",
     "@eslint/js": "^10.0.1",
     "@eslint/json": "^2.1.1",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@types/node": "24",
+    "better-auth": "^1.7.25",
+    "dotenv": "^18.0.10",
     "drizzle-kit": "^1.0.0-rc.5",
+    "drizzle-orm": "^1.0.0-rc.5",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "jiti": "^2.7.0",
+    "nitro": "^3.0.261103-rc",
     "prettier": "^3.10.1",
     "rolldown": "^1.3.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.73.0",
+    "zod": "^4.6.7"
   }
 }

@@ -1,0 +1,152 @@
+name: Build and publish
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: bun-linux-x64
+            package: linux-x64
+          - target: bun-linux-arm64
+            package: linux-arm64
+          - target: node-linux-arm
+            package: linux-arm
+            mode: node
+          - target: bun-linux-x64-musl
+            package: linux-x64-musl
+          - target: bun-linux-arm64-musl
+            package: linux-arm64-musl
+          - target: bun-darwin-x64
+            package: darwin-x64
+          - target: bun-darwin-arm64
+            package: darwin-arm64
+          - target: bun-windows-x64
+            package: win32-x64
+          - target: bun-windows-arm64
+            package: win32-arm64
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Compile standalone executable
+        if: matrix.mode != 'node'
+        env:
+          BINARY_TARGET: ${{ matrix.target }}
+        run: bun run build:binary
+      - name: Build Node fallback for 32-bit ARM
+        if: matrix.mode == 'node'
+        run: bun run build
+      - name: Stage binary or Node server bundle
+        shell: bash
+        run: |
+          mkdir -p "staged/${{ matrix.package }}"
+          if [[ "${{ matrix.mode }}" == "node" ]]; then
+            cp -R .output/server "staged/${{ matrix.package }}/server"
+          elif [[ "${{ matrix.package }}" == win32-* ]]; then
+            cp dist/outpost.exe "staged/${{ matrix.package }}/outpost.exe"
+          else
+            cp dist/outpost "staged/${{ matrix.package }}/outpost"
+            chmod +x "staged/${{ matrix.package }}/outpost"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: outpost-${{ matrix.package }}
+          path: staged/${{ matrix.package }}/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Publish npm packages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          pattern: outpost-*
+          merge-multiple: false
+      - name: Set release version
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            p.version = process.env.VERSION;
+            for (const key of Object.keys(p.optionalDependencies)) p.optionalDependencies[key] = process.env.VERSION;
+            fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
+          '
+      - name: Publish platform binaries
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        shell: bash
+        run: |
+          declare -A META=(
+            [linux-x64]="linux x64 glibc"
+            [linux-arm64]="linux arm64 glibc"
+            [linux-arm]="linux arm glibc"
+            [linux-x64-musl]="linux x64 musl"
+            [linux-arm64-musl]="linux arm64 musl"
+            [darwin-x64]="darwin x64"
+            [darwin-arm64]="darwin arm64"
+            [win32-x64]="win32 x64"
+            [win32-arm64]="win32 arm64"
+          )
+          for variant in linux-x64 linux-arm64 linux-arm linux-x64-musl linux-arm64-musl darwin-x64 darwin-arm64 win32-x64 win32-arm64; do
+            read -r os cpu libc <<< "${META[$variant]}"
+            dir="artifacts/outpost-$variant"
+            mkdir -p "$dir/bin"
+            cp LICENSE "$dir/LICENSE"
+            node - "$dir/package.json" "$variant" "$VERSION" "$os" "$cpu" "$libc" <<'NODE'
+          const fs = require("node:fs");
+          const [file, variant, version, os, cpu, libc] = process.argv.slice(2);
+          const pkg = {
+            name: `@georgesnoe/outpost-${variant}`,
+            version,
+            description: `Outpost standalone binary (${variant})`,
+            license: "MIT",
+            repository: { type: "git", url: "https://github.com/georgesnoe/outpost.git" },
+            os: [os],
+            cpu: [cpu],
+            files: variant === "linux-arm" ? ["server", "LICENSE"] : ["bin", "LICENSE"],
+            engines: variant === "linux-arm" ? { node: ">=22.13" } : undefined
+          };
+          if (libc) pkg.libc = [libc];
+          fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+          NODE
+            if [[ "$os" == "win32" ]]; then
+              mv "$dir/outpost.exe" "$dir/bin/outpost.exe"
+            else
+              mv "$dir/outpost" "$dir/bin/outpost"
+              chmod +x "$dir/bin/outpost"
+            fi
+            (cd "$dir" && npm publish --access public --provenance)
+          done
+      - name: Publish main package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance
