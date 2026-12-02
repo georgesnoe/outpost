@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://outpost.local/config.schema.json",
   "title": "Outpost configuration",
-  "description": "Schema for ~/.config/outpost/config.json. All fields are optional; an empty object uses defaults. Environment variables (PORT, BETTER_AUTH_SECRET, BETTER_AUTH_URL, DB_FILE_NAME, MCP_RESOURCE_URL) override these values.",
+  "description": "Schema for ~/.config/outpost/config.json. All fields are optional; an empty object uses defaults. Environment variables (PORT, BETTER_AUTH_SECRET, BETTER_AUTH_URL, DB_FILE_NAME, MCP_RESOURCE_URL, OUTPOST_ENABLE_LOGS) override these values.",
   "type": "object",
   "properties": {
     "port": {
@@ -32,6 +32,11 @@
       "type": "string",
       "format": "uri",
       "description": "Canonical MCP protected resource identifier, including the URL path."
+    },
+    "enableLogs": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable audit logging. Logs are written to ~/.config/outpost/outpost.log by default."
     },
     "keys": {
       "type": "object",

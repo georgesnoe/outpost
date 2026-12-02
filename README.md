@@ -118,12 +118,28 @@ schema and a template.
 | `url`            | `http://localhost:65432`      | Public origin used by Better Auth (the tunnel URL)    |
 | `dbFileName`     | `outpost.db`                  | SQLite filename, resolved inside `~/.config/outpost`  |
 | `mcpResourceUrl` | `https://api.example.com/mcp` | Canonical MCP protected resource identifier           |
+| `enableLogs`     | `true`                        | Enable/disable audit logging                           |
 | `keys`           | `{}`                          | Optional application keys/tokens                      |
 
 Environment variables can override individual keys at runtime:
 `PORT`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `DB_FILE_NAME`,
-`MCP_RESOURCE_URL`. A `.env` file is optional and only acts as an override —
+`MCP_RESOURCE_URL`, and `OUTPOST_ENABLE_LOGS` (`0` disables audit logs, `1` enables them).
+A `.env` file is optional and only acts as an override —
 it is never used to create `config.json`.
+
+### Command-line options
+
+```bash
+outpost --help
+outpost --no-logs
+outpost --logs-in-cwd
+```
+
+`--no-logs` disables audit logging and takes precedence over both `enableLogs` and
+`OUTPOST_ENABLE_LOGS`. `--logs-in-cwd` stores `outpost.log` in the process current
+working directory instead of the config directory. By default, logs are stored
+in `~/.config/outpost/outpost.log`, alongside `config.json` and the database.
+The two logging flags can be combined.
 
 The database and Better Auth tables are created automatically on first start,
 including from the compiled binary.

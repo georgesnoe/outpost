@@ -1,10 +1,14 @@
 import { appendFileSync } from "node:fs";
+import { join } from "node:path";
+import { appConfig, OUTPOST_CONFIG_DIR } from "~/config";
 
-/**
- * Audit log destination. Set OUTPOST_LOG to another path, or to "off" to keep
- * the log on stdout only.
- */
-const LOG_FILE = process.env.OUTPOST_LOG ?? "outpost.log";
+/** Audit logs are stored beside config.json and the database by default. */
+const LOG_FILE = process.env.OUTPOST_LOG === "off"
+  ? null
+  : process.env.OUTPOST_LOG
+    ?? (process.argv.includes("--logs-in-cwd")
+      ? join(process.cwd(), "outpost.log")
+      : join(OUTPOST_CONFIG_DIR, "outpost.log"));
 
 export type AuditEvent = {
   event: string;
@@ -26,11 +30,13 @@ function format(entry: AuditEntry): string {
   return parts.join(" ");
 }
 
-/** Records one audited action: JSON line in the log file, readable line on stdout. */
+/** Records one audited action unless logging has been disabled. */
 export function audit(event: AuditEvent) {
+  if (!appConfig.enableLogs) return;
+
   const entry: AuditEntry = { ts: new Date().toISOString(), ...event };
 
-  if (LOG_FILE !== "off") {
+  if (LOG_FILE) {
     try {
       appendFileSync(LOG_FILE, `${JSON.stringify(entry)}\n`);
     } catch (error) {

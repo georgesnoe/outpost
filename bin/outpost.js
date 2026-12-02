@@ -3,6 +3,26 @@ import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(`Outpost - standalone MCP server
+
+Usage: outpost [options]
+
+Options:
+  -h, --help       Show this help message and exit
+  --no-logs        Disable audit logging (overrides config and environment)
+  --logs-in-cwd    Store outpost.log in the current working directory
+
+Logging configuration:
+  config.json      Set "enableLogs": false to disable audit logging
+  OUTPOST_ENABLE_LOGS=0  Disable audit logging through the environment
+
+By default, logs are written to the Outpost config directory:
+  ~/.config/outpost (platform-specific config location)
+`);
+  process.exit(0);
+}
+
 const require = createRequire(import.meta.url);
 const platform = process.platform;
 const arch = process.arch;

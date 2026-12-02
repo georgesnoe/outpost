@@ -18,6 +18,8 @@ export const appConfigSchema = z
     dbFileName: z.string().min(1).default("outpost.db"),
     /** Canonical MCP protected resource identifier. */
     mcpResourceUrl: z.string().url().default("https://api.example.com/mcp"),
+    /** Whether audit logs are written to disk and stdout. */
+    enableLogs: z.boolean().default(true),
     /** Optional application keys/tokens. */
     keys: z.record(z.string(), z.string()).default({}),
   })
@@ -35,4 +37,5 @@ export const ENV_OVERRIDES = {
   url: "BETTER_AUTH_URL",
   dbFileName: "DB_FILE_NAME",
   mcpResourceUrl: "MCP_RESOURCE_URL",
+  enableLogs: "OUTPOST_ENABLE_LOGS",
 } as const;
