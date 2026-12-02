@@ -10,6 +10,7 @@ Usage: outpost [options]
 
 Options:
   -h, --help       Show this help message and exit
+  --port <number>  Set the HTTP server port (1-65535; default: 65432)
   --no-logs        Disable audit logging (overrides config and environment)
   --logs-in-cwd    Store outpost.log in the current working directory
 

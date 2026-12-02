@@ -131,15 +131,20 @@ it is never used to create `config.json`.
 
 ```bash
 outpost --help
+outpost --port 8080
+outpost --port=8080
 outpost --no-logs
 outpost --logs-in-cwd
 ```
 
+`--port <number>` changes the HTTP listening port for this run (valid range: `1`-`65535`).
+It accepts both `outpost --port 8080` and `outpost --port=8080`; the default is `65432`.
+The command-line value takes precedence over `PORT` and the `port` config key.
 `--no-logs` disables audit logging and takes precedence over both `enableLogs` and
 `OUTPOST_ENABLE_LOGS`. `--logs-in-cwd` stores `outpost.log` in the process current
 working directory instead of the config directory. By default, logs are stored
 in `~/.config/outpost/outpost.log`, alongside `config.json` and the database.
-The two logging flags can be combined.
+These command-line options can be combined.
 
 The database and Better Auth tables are created automatically on first start,
 including from the compiled binary.

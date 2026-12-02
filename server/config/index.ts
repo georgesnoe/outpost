@@ -21,6 +21,7 @@ Usage: outpost [options]
 
 Options:
   -h, --help       Show this help message and exit
+  --port <number>  Set the HTTP server port (1-65535; default: 65432)
   --no-logs        Disable audit logging (overrides config and environment)
   --logs-in-cwd    Store outpost.log in the current working directory
 
@@ -37,6 +38,41 @@ if (process.argv.includes("--help") || process.argv.includes("-h")) {
   process.exit(0);
 }
 
+/**
+ * Reads and validates the explicit command-line port, if supplied.
+ * Supports both --port 8080 and --port=8080.
+ */
+function getCliPort(): number | undefined {
+  const args = process.argv.slice(2);
+  let port: number | undefined;
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === undefined) continue;
+    let value: string | undefined;
+    if (arg === "--port") {
+      value = args[i + 1];
+      if (!value || value.startsWith("--")) {
+        console.error("[cli] --port requires a value between 1 and 65535.");
+        process.exit(1);
+      }
+      i += 1;
+    } else if (arg.startsWith("--port=")) {
+      value = arg.slice("--port=".length);
+    } else continue;
+    if (!value || !/^\d+$/.test(value)) {
+      console.error("[cli] invalid port. Use an integer between 1 and 65535.");
+      process.exit(1);
+    }
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 65535) {
+      console.error("[cli] invalid port. Use an integer between 1 and 65535.");
+      process.exit(1);
+    }
+    port = parsed;
+  }
+  return port;
+}
+const CLI_PORT = getCliPort();
 /**
  * Ensures the config directory and file exist. A missing file is created as
  * `{}` (all defaults) — environment variables are deliberately not written
@@ -89,6 +125,7 @@ export function loadAppConfig(): AppConfig {
 
   // Explicit command-line switches take precedence over environment/config.
   if (process.argv.includes("--no-logs")) overrides.enableLogs = false;
+  if (CLI_PORT !== undefined) overrides.port = CLI_PORT;
 
   return appConfigSchema.parse({ ...parsed, ...overrides });
 }
