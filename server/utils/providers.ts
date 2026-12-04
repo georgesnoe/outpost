@@ -12,6 +12,16 @@ import { BlockList } from "node:net";
  */
 const PROVIDER_RANGES: { name: string; ranges: string[] }[] = [
   {
+    name: "ChatGPT (OpenAI)",
+    // Explicit ChatGPT connector egress addresses supplied for this deployment.
+    ranges: [
+      "9.129.54.192/32",
+      "9.129.54.193/32",
+      "9.129.54.200/32",
+      "9.129.54.204/32",
+    ],
+  },
+  {
     name: "Claude (Anthropic)",
     ranges: [
       "160.79.104.0/23", // inbound

@@ -46,6 +46,15 @@ export const auth = betterAuth({
     cimd({
       fetchClientMetadataResource,
       metadataProfile: "mcp-2026-07-28",
+      // Gemini's user-bound client metadata is hosted on accountlinking.google.com,
+      // while its assertion-signing keys are served from www.gstatic.com.
+      // Keep this exception scoped to Google's exact client-ID prefix and JWKS URL.
+      isCrossOriginJwksUriAllowed: ({ clientId, jwksUri }) =>
+        clientId.startsWith(
+          "https://accountlinking.google.com/clientidmetadata/user_bound_provider/user_bound_custom-mcp-",
+        ) &&
+        jwksUri ===
+          "https://www.gstatic.com/account-linking/.well-known/client-assertion-signature-verification-key.json",
     }),
   ],
 });
