@@ -39,7 +39,7 @@ Outpost lets an authorized AI client interact with a user's selected computer th
 | Rust workspace           | Cargo                                                |
 | Shared protocol contract | Versioned specification and machine-readable schemas |
 
-The repository may have a root package.json for Bun scripts, without a pnpm workspace file. Rust workspace management uses Cargo. The future backend directory is apps/backend/, not apps/cloud/.
+The repository may have a root package.json for Bun scripts, without a pnpm workspace file. Rust workspace management uses Cargo. The backend crate lives in apps/backend/ (not apps/cloud/). It uses Tokio, Axum, SeaORM, and PostgreSQL 17. A local PostgreSQL service is defined in the root compose.yaml. Runtime settings are supplied through environment variables; see the root .env.example.
 
 ## Documentation map
 

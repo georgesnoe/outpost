@@ -1,6 +1,6 @@
 # Delivery roadmap
 
-**Status:** Documentation approved; Phase 1 initialization in progress.
+**Status:** Documentation approved; backend foundation initialized. Phase 1 implementation is in progress.
 
 ## Phase 0 - Documentation and architecture
 
@@ -28,15 +28,27 @@
 
 ## Phase 1 - Backend
 
-Documentation has been approved. Phase 1 initialization is underway:
+Documentation has been approved. The initial backend foundation is in place:
 
 - [x] Initialize Rust backend workspace and binary crate in apps/backend/.
-- Implement MCP over Streamable HTTP using a maintained Rust MCP implementation.
-- Implement Outpost OAuth authorization server and protected MCP resource behavior/discovery.
-- Implement account/device registry foundations.
-- Implement UDCP core validation and initial WebSocket adapter.
-- Implement presence, selection, command routing, confirmation, and audit foundations.
-- Add authorization and protocol conformance tests.
+- [x] Establish modular application entry point and centralized environment configuration.
+- [x] Add PostgreSQL connection pool and SeaORM migration runner.
+- [x] Add PostgreSQL 17 Alpine Docker Compose service with persistent named volume and health check; verify the container becomes healthy.
+- [x] Add structured stdout/stderr logging and centralized application errors.
+- [x] Add Axum HTTP listener, liveness/readiness endpoints, and graceful shutdown.
+- [x] Add initial configuration unit tests and verify formatting, compilation, tests, and Clippy.
+- [ ] Implement MCP over Streamable HTTP using a maintained Rust MCP implementation.
+- [ ] Implement Outpost OAuth authorization server and protected MCP resource behavior/discovery.
+- [ ] Implement account/device registry foundations.
+- [ ] Implement UDCP core validation and initial WebSocket adapter.
+- [ ] Implement presence, selection, command routing, confirmation, and audit foundations.
+- [ ] Add authorization and protocol conformance tests.
+
+The migration runner is initialized but contains no domain migrations yet. Audit
+retention is loaded from configuration; enforcing retention will be part of the
+persistent audit-storage implementation. Until then, logs are emitted to the
+process output streams and their retention is controlled by the runtime/deployment
+environment.
 
 ## Phase 2 - Desktop agent
 
