@@ -1,4 +1,4 @@
-﻿# Delivery roadmap
+# Delivery roadmap
 
 **Status:** Proposed — project initialization blocked until documentation approval.
 
@@ -12,12 +12,17 @@
 - [x] Confirm JSON as canonical UDCP V1 encoding.
 - [x] Confirm Outpost Backend fulfills both OAuth Authorization Server and MCP Protected Resource Server roles.
 - [x] Confirm heartbeat interval and offline threshold.
-- [x] Approve UUIDv7 identifiers, timeout bounds, concurrency limits, and deduplication retention.
+- [x] Approve UUIDv7 identifiers, timeout bounds (60-second default, 300-second global maximum), concurrency limits, and 24-hour deduplication retention.
+- [x] Approve optional MCP-client timeout requests subject to account policy.
+- [x] Approve configurable audit retention through OUTPOST_AUDIT_RETENTION_MS; initial deployment target is seven days.
+- [x] Approve JSON Schema Draft 2020-12 organization and RFC 8785 JCS parameter hashing.
+- [x] Approve per-device asymmetric credentials with local private-key storage and backend public-key verification.
+- [x] Confirm Outpost account sign-in through email/password, Google, GitHub, and Microsoft.
 - [x] Approve capability negotiation and reconnect reconciliation rules.
 - [x] Define operation-bound confirmation and audit requirements.
 - [ ] Approve system architecture.
 - [ ] Approve OAuth client registration, scopes, token, and consent details.
-- [ ] Approve UDCP V1 specification and machine-readable schemas.
+- [ ] Complete operation-specific UDCP schemas and conformance fixtures (schema dialect and organization approved).
 - [ ] Approve security model and detailed command safety boundaries.
 
 ## Phase 1 — Backend

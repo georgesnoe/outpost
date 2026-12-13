@@ -1,4 +1,4 @@
-﻿# Outpost — documentation
+# Outpost — documentation
 
 Outpost lets an authorized AI client interact with a user's selected computer through an Outpost-hosted MCP service.
 
@@ -15,9 +15,12 @@ Outpost lets an authorized AI client interact with a user's selected computer th
 ## V1 operational parameters
 
 - Heartbeat every 30 seconds; mark a device offline after 4 consecutive missed heartbeats.
-- Default command timeout: 10 seconds, configurable per account from 1 to 300 seconds.
+- Default command timeout: 60 seconds; global maximum: 300 seconds. MCP clients may optionally request a timeout within account policy.
 - Per-device admission limit: 5 active commands and 20 queued commands.
-- Command deduplication retention: at least 24 hours after terminal state.
+- Command deduplication retention: 24 hours after terminal state.
+- Security-audit retention: configured by OUTPOST_AUDIT_RETENTION_MS (milliseconds); initial deployment target: 7 days (604800000 ms).
+- UDCP schemas: JSON Schema Draft 2020-12, grouped by message family; confirmation hashes use RFC 8785 JCS + SHA-256.
+- Desktop agents use per-device asymmetric credentials; private keys remain on-device.
 - Outpost-generated identifiers use UUIDv7.
 - Capability versions must match exactly; protocol negotiation selects the highest common minor version within a common major.
 - Reconnect performs state reconciliation, not general event replay or automatic command resumption.
@@ -26,14 +29,14 @@ Outpost lets an authorized AI client interact with a user's selected computer th
 
 ## Technology decisions
 
-| Area | Technology |
-|---|---|
-| Backend | Rust |
-| Desktop agent | Rust |
-| Web frontend | TypeScript |
-| Mobile, later | Expo React Native + TypeScript |
-| JS tooling | Bun |
-| Rust workspace | Cargo |
+| Area                     | Technology                                           |
+| ------------------------ | ---------------------------------------------------- |
+| Backend                  | Rust                                                 |
+| Desktop agent            | Rust                                                 |
+| Web frontend             | TypeScript                                           |
+| Mobile, later            | Expo React Native + TypeScript                       |
+| JS tooling               | Bun                                                  |
+| Rust workspace           | Cargo                                                |
 | Shared protocol contract | Versioned specification and machine-readable schemas |
 
 The repository may have a root package.json for Bun scripts, without a pnpm workspace file. Rust workspace management uses Cargo. The future backend directory is apps/backend/, not apps/cloud/.

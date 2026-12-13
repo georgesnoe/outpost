@@ -1,4 +1,4 @@
-﻿# ADR-0002 — Transport-independent UDCP
+# ADR-0002 — Transport-independent UDCP
 
 **Status:** Accepted  
 **Date:** 2026-12-13
@@ -19,11 +19,15 @@ A transport adapter may define framing and transport metadata, but MUST preserve
 
 - Agent heartbeat interval: 30 seconds.
 - Device becomes offline after 4 consecutive missed heartbeats (approximately 120 seconds).
-- Default command timeout: 10,000 ms.
-- Account owner may configure the timeout from 1,000 to 300,000 ms.
-- A command may request a shorter timeout or a longer timeout within the account maximum; the backend computes the authoritative deadline.
+- System default command timeout: 60,000 ms.
+- Global command timeout maximum: 300,000 ms; accounts may set a lower maximum and configure their own default.
+- MCP clients may optionally request a timeout per command, subject to account policy; the backend computes the authoritative deadline.
 - Per-device admission limit: 5 active commands and 20 queued commands.
 - Command state and deduplication records are retained for 24 hours after terminal state.
+- Security-audit retention is configured through OUTPOST_AUDIT_RETENTION_MS (milliseconds); the initial deployment target is 604,800,000 ms (7 days).
+- UDCP schemas use JSON Schema Draft 2020-12, organized by message family with shared definitions.
+- Confirmation parameter hashes use RFC 8785 JCS canonicalization followed by SHA-256.
+- Each device authenticates with its own asymmetric key pair; private keys stay on-device and public keys are stored by the backend.
 - Outpost-generated identifiers use UUIDv7.
 - Capability versions are matched exactly; protocol negotiation selects the highest common minor version within a common major.
 - Reconnect performs state reconciliation; V1 has no general durable event replay and does not automatically resume in-flight commands.

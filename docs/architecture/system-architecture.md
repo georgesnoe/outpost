@@ -1,4 +1,4 @@
-﻿# System architecture
+# System architecture
 
 **Status:** Proposed — core architectural decisions accepted; implementation details pending.
 
@@ -13,7 +13,7 @@ A user's computer is not hosted in the cloud. It runs the Outpost Desktop Agent 
        | MCP over Streamable HTTP
        v
     Outpost MCP Protected Resource Server
-       ^                         |
+       |                         |
        |                         | validates access tokens
        |                         v
        +---------------- Outpost OAuth Authorization Server
@@ -38,6 +38,11 @@ The MCP Protected Resource Server and OAuth Authorization Server are two logical
 - Authenticate requests using OAuth access tokens issued by Outpost.
 - Apply the authenticated user's authorization context.
 - Return structured results and protocol errors.
+
+### Account authentication
+
+- Authenticate Outpost users with email/password or federated sign-in through Google, GitHub, and Microsoft.
+- Keep human account authentication separate from MCP client authorization and device authentication.
 
 ### OAuth boundary
 
@@ -86,17 +91,17 @@ The backend MUST NOT silently route a command to a different computer when the s
 
 ## Command flow
 
-    AI client -> MCP: tool call with Outpost OAuth access token
-    MCP -> backend policy: authenticated user + requested operation
-    backend -> device selection: resolve target and validate presence/capability
-    backend -> confirmation: request explicit approval when operation is sensitive
-    backend -> desktop agent: UDCP command with unique command ID and deadline
+    AI client     -> MCP: tool call with Outpost OAuth access token
+    MCP           -> backend policy: authenticated user + requested operation
+    backend       -> device selection: resolve target and validate presence/capability
+    backend       -> confirmation: request explicit approval when operation is sensitive
+    backend       -> desktop agent: UDCP command with unique command ID and deadline
     desktop agent -> operating system: execute permitted operation
     desktop agent -> backend: UDCP acknowledgement and result/error
-    backend -> audit: persist security-relevant decision and outcome
-    backend -> MCP -> AI client: tool result
+    backend       -> audit: persist security-relevant decision and outcome
+    backend       -> MCP -> AI client: tool result
 
-UDCP V1 uses UUIDv7 identifiers, a 10-second default command timeout configurable per account from 1 to 300 seconds, a maximum of 5 active and 20 queued commands per device, and 24-hour command deduplication retention. The backend computes the authoritative deadline.
+UDCP V1 uses UUIDv7 identifiers, a 60-second system-default command timeout, a 300-second global maximum, and optional MCP-client timeout requests subject to account policy. Each device allows at most 5 active and 20 queued commands. Command deduplication retention is 24 hours; security-audit retention is independently configured through OUTPOST_AUDIT_RETENTION_MS (milliseconds). The backend computes the authoritative deadline.
 
 An acknowledgement is not proof of completion. Since a lost response does not prove that execution did not occur, V1 does not blindly retry commands with an unknown outcome and does not promise exactly-once execution.
 

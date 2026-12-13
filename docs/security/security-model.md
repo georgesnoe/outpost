@@ -1,6 +1,17 @@
-﻿# Security model
+# Security model
 
 **Status:** Initial requirements — core authorization principles accepted; detailed controls pending.
+
+## Outpost account authentication
+
+The Outpost human account supports:
+
+- Email address and password.
+- Federated sign-in through Google, GitHub, and Microsoft.
+
+Federated sign-in authenticates the human to Outpost; it is separate from the OAuth authorization flow used by an MCP client to obtain access to the protected MCP resource. Where supported by the identity provider, use OpenID Connect for identity assertions and account linking. Account linking MUST verify control of both identities and prevent accidental takeover or duplicate-account confusion.
+
+Passwords MUST be stored using a modern password-hashing function with per-password salts and appropriate work factors; plaintext passwords MUST never be stored or logged.
 
 ## Assets
 
@@ -43,14 +54,16 @@ A human login does not automatically authorize an MCP client. An MCP token does 
 - The backend MUST NOT dispatch a sensitive command before approval.
 - The agent MUST reject sensitive commands with missing, expired, denied, or mismatched confirmation evidence.
 - Audit confirmation request, decision, consumption, and final outcome in append-only records while redacting secrets and unnecessary private content.
+- Configure audit retention through OUTPOST_AUDIT_RETENTION_MS (milliseconds). The initial deployment configuration is seven days (604800000 ms); the configured period is independent of the 24-hour command deduplication window.
+- Give each desktop agent a unique asymmetric key pair. Keep the private key on the device in OS-provided secure storage, store only the public key on the backend, and support credential rotation and revocation.
 
-The precise list of operations requiring confirmation will be defined in the operation/capability policy. At minimum, the policy must distinguish ordinary read operations, modifications with possible side effects, and sensitive or privileged operations. Sensitive operations cannot be downgraded to silent execution merely by broad account-level consent.
+The precise list of operations requiring confirmation will be defined in the operation/capability policy. Filesystem deletion is already classified as sensitive and always requires explicit confirmation. The policy must also distinguish ordinary read operations, modifications with possible side effects, and sensitive or privileged operations. Sensitive operations cannot be downgraded to silent execution merely by broad account-level consent.
 
 ## Command safety and reliability
 
 - Every command has a UUIDv7 identifier.
-- The backend and agent retain command state and deduplication records for at least 24 hours after terminal state.
-- Default timeout is 10 seconds, configurable by the account owner from 1 to 300 seconds.
+- The backend and agent retain command state and deduplication records for 24 hours after terminal state. This is independent of security-audit retention.
+- Default timeout is 60 seconds, configurable by the account owner from 1 to 300 seconds; the global maximum is 300 seconds. MCP clients may optionally request a timeout within the account policy.
 - Per-device command admission is limited to 5 active and 20 queued commands.
 - The backend computes the authoritative deadline.
 - On timeout, the backend reports timed_out or outcome_unknown as appropriate. If delivery or execution may already have occurred, the result must communicate that the real-world outcome may be unknown.

@@ -1,4 +1,4 @@
-﻿# UDCP — goals and scope
+# UDCP — goals and scope
 
 **Status:** V1 operational decisions accepted; wire specification draft for review  
 **Target protocol version:** 1.0  
@@ -38,7 +38,7 @@ The normative V1 contract is defined in [UDCP V1 specification](specification-v1
 
 | Family          | Direction        | Purpose                                        |
 | --------------- | ---------------- | ---------------------------------------------- |
-| hello / welcome | Agent ↔ backend  | Session establishment and protocol negotiation |
+| hello / welcome | Agent → backend  | Session establishment and protocol negotiation |
 | heartbeat       | Agent → backend  | Liveness signal                                |
 | capabilities    | Agent → backend  | Capability declaration and updates             |
 | command         | Backend → agent  | Request a device operation                     |
@@ -78,11 +78,11 @@ A command ID remains unchanged when the same logical command is redelivered. A n
 
 The command lifecycle distinguishes creation, dispatch, receipt, acceptance/rejection, execution, and terminal outcome.
 
-- Default command timeout: 10 seconds.
-- Account owner may configure the account-level timeout from 1,000 ms to 300,000 ms (5 minutes).
-- A command may request a shorter timeout or a longer timeout only within the account's configured maximum. The backend computes and enforces the absolute deadline.
+- Default command timeout: 60 seconds.
+- The global maximum command timeout is 300 seconds; the account may configure a lower maximum and its own default within the allowed bounds.
+- An MCP client may optionally request a timeout per command. The backend validates it against account policy and computes the authoritative deadline.
 - Per-device limit: 5 active commands and 20 queued commands. Exceeding either limit produces an explicit overload error; commands are not silently dropped.
-- The backend retains command state and deduplication records for 24 hours after the command reaches a terminal state.
+- The backend retains command state and deduplication records for 24 hours after the command reaches a terminal state. Security-audit retention is separate and is configured by OUTPOST_AUDIT_RETENTION_MS in milliseconds; the initial deployment target is seven days (604800000 ms).
 - Duplicate delivery with the same command ID must not cause a second execution. The agent returns the known command state/result where available.
 - An acknowledgement confirms receipt/acceptance only; it does not prove completion.
 - Timeout does not prove that the operation did not occur. If execution may have started, the outcome can be unknown.
@@ -92,6 +92,10 @@ The command lifecycle distinguishes creation, dispatch, receipt, acceptance/reje
 The five-active-command limit is a protocol admission limit, not a guarantee that every operation may safely run in parallel. The agent may serialize conflicting operations according to operation-specific execution policy.
 
 ## Capabilities
+
+The initial desktop capability set covers system information; filesystem list, read, search, create, move, rename, and delete; screen capture; application listing and launch; and process listing. Each operation has its own capability identifier and version. The agent advertises only the operations supported by its platform.
+
+Filesystem deletion is always sensitive and requires explicit user confirmation. Other operations with side effects are subject to the operation authorization matrix. Filesystem access is constrained to user-authorized locations and must prevent path traversal.
 
 The agent reports the capabilities it implements and the integer versions it supports. The backend intersects agent support with server support and account policy.
 
@@ -121,7 +125,7 @@ A confirmation is:
 - single-use and time-limited (5 minutes by default);
 - invalidated if the command, target device, operation, or parameters change.
 
-The backend records requested, approved, denied, expired, cancelled, and consumed outcomes in an append-only audit history. The command is not dispatched until valid approval exists. The agent accepts a sensitive command only when its authorization evidence matches the command and parameter hash over the authenticated backend connection.
+The backend records requested, approved, denied, expired, cancelled, and consumed outcomes in an append-only audit history. Retention is configured independently through OUTPOST_AUDIT_RETENTION_MS (milliseconds). The command is not dispatched until valid approval exists. The agent accepts a sensitive command only when its authorization evidence matches the command and parameter hash over the authenticated backend connection.
 
 ## Transport independence
 
@@ -152,10 +156,11 @@ The backend authorizes every command against the authenticated user, account mem
 | Question                | V1 decision                                                    |
 | ----------------------- | -------------------------------------------------------------- |
 | Identifier format       | UUIDv7 for Outpost-generated IDs                               |
-| Default command timeout | 10 seconds                                                     |
-| Timeout bounds          | 1,000–300,000 ms, configurable per account                     |
-| Per-command timeout     | May shorten or extend within account policy                    |
+| Default command timeout | 60 seconds                                                     |
+| Timeout bounds          | 1,000–300,000 ms; 300,000 ms global maximum                    |
+| Per-command timeout     | Optional MCP-client request, subject to account policy         |
 | Deduplication retention | 24 hours after terminal state                                  |
+| Audit retention         | Environment variable in ms; 7 days for initial deployment      |
 | Per-device concurrency  | 5 active; 20 queued                                            |
 | Capability negotiation  | Highest common protocol minor; exact common capability version |
 | Reconnect               | State reconciliation, no general event replay                  |

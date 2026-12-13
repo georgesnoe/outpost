@@ -1,4 +1,4 @@
-﻿# ADR-0004 — OAuth authorization for MCP
+# ADR-0004 — OAuth authorization for MCP
 
 **Status:** Accepted  
 **Date:** 2026-12-13
@@ -31,6 +31,10 @@ Requirements:
 - Do not use the Resource Owner Password Credentials or Implicit grants.
 - Do not assume a desktop MCP client is confidential merely because it is a desktop application.
 - Return an appropriate 401 challenge and expose protected-resource discovery metadata.
+
+## Outpost human account authentication
+
+A human signs in to Outpost using email/password or federated sign-in through Google, GitHub, or Microsoft. This is the account authentication layer and is distinct from the OAuth authorization flow through which an MCP client obtains access to Outpost's protected MCP resource. Federated identity should use OpenID Connect where available. The backend remains Outpost's OAuth Authorization Server for MCP clients.
 
 ## Three distinct identities
 

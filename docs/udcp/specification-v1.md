@@ -1,4 +1,4 @@
-﻿# UDCP V1 — normative protocol specification
+# UDCP V1 — normative protocol specification
 
 **Status:** Draft for architectural review  
 **Protocol version:** 1.0  
@@ -55,6 +55,23 @@ IDs are not credentials and MUST NOT be treated as authorization secrets. Extern
 - Missing required fields, invalid types, and invalid enum values cause validation failure.
 - Implementations MUST preserve integer precision for IDs and timestamps; identifiers are strings.
 - V1 application messages MUST NOT exceed 1 MiB after UTF-8 encoding. Large file contents are out of scope and must use a future dedicated transfer mechanism.
+
+### 3.4 Machine-readable schemas and canonical JSON
+
+UDCP V1 payloads MUST be validated against JSON Schema Draft 2020-12. The schema source is transport-independent and shared by the Rust backend, Rust desktop agent, and TypeScript clients.
+
+Schemas are organized by message family under docs/udcp/schemas/v1/:
+
+- common/ contains reusable identifiers, timestamps, envelope, and shared definitions.
+- session/ contains handshake, welcome, heartbeat, and goodbye messages.
+- device/ contains device presence and capability declarations.
+- command/ contains command, acknowledgement, state, result, cancellation, and error messages.
+- events/ contains asynchronous event messages.
+- index.schema.json is the versioned entry point.
+
+Each message family has its own schema and references shared definitions. Every schema declares a stable, versioned $id. The schema set is the source of truth; generated Rust and TypeScript types MUST NOT drift from it.
+
+For deterministic hashing of confirmation parameters, implementations MUST use JSON Canonicalization Scheme (JCS), RFC 8785, before computing SHA-256. The hash covers the canonical JSON representation of the exact parameters object, not the enclosing command or transport frame. Implementations MUST use compatible RFC 8785 implementations and shared test vectors.
 
 ## 4. Canonical message envelope
 
@@ -113,6 +130,10 @@ A newly created message MUST have a new message_id. If a transport retransmits t
 
 The agent MUST authenticate using its device credential at the transport/session boundary before the backend accepts application messages. Device credentials MUST NOT be placed in hello payloads or routine UDCP messages.
 
+Each registered device has its own asymmetric key pair. The private key is generated and retained on the device and MUST be stored using the strongest suitable OS-provided secure storage available. The backend stores the corresponding public key and verifies proof of possession during connection authentication. Private keys MUST never be transmitted to or stored by the backend.
+
+Device credentials are independently revocable and rotatable. Rotation MUST establish and verify the replacement key before the old credential is retired; revocation immediately prevents new authenticated sessions and terminates an active session.
+
 The authenticated device identity MUST match the device_id declared in hello. A mismatch terminates the session and is audited.
 
 ### 5.2 hello — agent to backend
@@ -162,7 +183,7 @@ Payload:
       "heartbeat_interval_ms": 30000,
       "offline_after_missed_heartbeats": 4,
       "command_policy": {
-        "default_timeout_ms": 10000,
+        "default_timeout_ms": 60000,
         "minimum_timeout_ms": 1000,
         "maximum_timeout_ms": 300000,
         "deduplication_retention_ms": 86400000,
@@ -221,6 +242,29 @@ Capability identifiers use lowercase dot-separated names, for example filesystem
 
 The agent advertises the capability versions it implements in hello. It MUST send a capabilities message when its supported capabilities change during a session.
 
+### 7.1 Initial desktop capability set
+
+The initial desktop agent is expected to implement the following capability identifiers. The operation names below are the V1 vocabulary; each operation will receive a dedicated parameter and result schema before schema freeze.
+
+| Capability / operation | Purpose                                                     |
+| ---------------------- | ----------------------------------------------------------- |
+| system.info            | Read basic operating-system and device information.         |
+| filesystem.list        | List directory entries and basic metadata.                  |
+| filesystem.read        | Read an authorized file's contents or a bounded text range. |
+| filesystem.search      | Search authorized directories for files or text.            |
+| filesystem.create      | Create a file or directory.                                 |
+| filesystem.move        | Move a file or directory.                                   |
+| filesystem.rename      | Rename a file or directory.                                 |
+| filesystem.delete      | Delete a file or directory.                                 |
+| screen.capture         | Capture the current screen.                                 |
+| applications.list      | List installed or currently available applications.         |
+| applications.open      | Launch an application.                                      |
+| processes.list         | List running processes and basic metadata.                  |
+
+Read-only operations MUST be constrained to user-authorized locations and data. Filesystem mutation operations MUST validate target paths and prevent traversal outside permitted roots. filesystem.delete is classified as sensitive and MUST require explicit confirmation. The final confirmation policy for other operations with side effects will be specified in the operation authorization matrix; no operation may infer authorization merely from capability support.
+
+The list is the initial scope, not a promise that every platform supports every operation identically. An agent advertises only the operations and versions it actually implements on its platform.
+
 Backend support and agent support are intersected. A capability version is available only when the exact same integer version is supported by both sides and enabled by policy.
 
 Each command names exactly one capability and its required version. The backend MUST reject a command before dispatch when the selected device does not support that exact version. The agent MUST validate the capability and version again before execution.
@@ -242,8 +286,8 @@ Payload:
       "parameters": {
         "path": "C:/Users/Public/example.txt"
       },
-      "timeout_ms": 10000,
-      "deadline": "2026-12-13T12:00:10Z",
+      "timeout_ms": 60000,
+      "deadline": "2026-12-13T12:01:00Z",
       "idempotency": "not_guaranteed",
       "authorization": {
         "policy_decision_id": "019b0000-0000-7000-8000-000000000005",
@@ -349,15 +393,15 @@ Rules:
 
 ### 8.7 Timeout policy
 
-The account owner configures the account default timeout. The system default is 10,000 ms. The account default and any per-command override MUST be between 1,000 and 300,000 ms. The account may additionally define a maximum timeout; no command may exceed that maximum.
+The system default command timeout is 60,000 ms. An account MAY configure its own default timeout and a lower account-specific maximum, but the global maximum is 300,000 ms. The effective default and any per-command override MUST be between 1,000 and 300,000 ms and MUST NOT exceed the account-specific maximum.
 
-If a command omits timeout_ms, the account default applies. If it supplies timeout_ms, the backend validates it against the global bounds and account maximum. The backend computes the effective timeout and absolute deadline and sends both to the agent.
+The MCP client MAY request a command timeout through the tool arguments; this field is optional. If omitted, the account default applies. If supplied, the backend validates it against the global bounds and account maximum. The backend computes the effective timeout and absolute deadline and sends both to the agent. A client request never changes account policy or raises its maximum.
 
 The backend deadline is authoritative. The agent SHOULD stop work when the deadline is reached and MUST NOT continue initiating new side effects after expiry. Some operating-system calls may not be interruptible; such cases must be reflected as uncertain outcomes.
 
 ### 8.8 Deduplication and delivery semantics
 
-The agent stores command IDs and execution state for 24 hours after terminal completion. The backend stores command state and deduplication metadata for the same 24-hour period.
+The agent stores command IDs and execution state for 24 hours after terminal completion. The backend stores command state and deduplication metadata for the same 24-hour period. This deduplication retention is independent of the configurable security-audit retention period.
 
 On receipt of a command ID already known:
 
@@ -511,7 +555,9 @@ The backend records an append-only audit event with at least:
 - policy_decision_id
 - final command outcome, when known
 
-Audit records MUST NOT store secrets or unnecessary raw sensitive parameters. The hash is computed from the canonical serialized parameter object using the V1 canonicalization rule selected by the implementation; the canonicalization algorithm MUST be fixed and shared before implementation.
+Audit records MUST NOT store secrets or unnecessary raw sensitive parameters. The hash is computed from the RFC 8785 JCS canonical serialization of the exact parameter object, followed by SHA-256.
+
+Audit retention is controlled by the backend deployment environment variable OUTPOST_AUDIT_RETENTION_MS, expressed in milliseconds. The variable controls how long security-audit records are retained before scheduled expiry/deletion; it does not change command deduplication retention. For the initial deployment, configure OUTPOST_AUDIT_RETENTION_MS=604800000 (7 days). The storage implementation MUST preserve append-only behavior for records during their configured retention period and MUST restrict deletion/expiry to the retention process.
 
 ## 13. Reconnection and reconciliation
 
@@ -593,14 +639,21 @@ An implementation is UDCP V1-conformant only if it:
 - preserves semantics across transport adapters;
 - redacts secrets and emits required audit records.
 
-## 18. Open implementation details before schema freeze
+## 18. Remaining implementation details
 
-The protocol-level decisions above are proposed. The following must be finalized before generating Rust and TypeScript bindings:
+The following are decided for V1:
 
-1. Exact JSON Schema dialect and schema organization.
-2. Canonical JSON serialization algorithm for parameter hashing (recommended: RFC 8785 JCS).
-3. Complete operation-specific parameter and result schemas.
-4. Device credential authentication mechanism and rotation flow.
-5. Audit storage immutability and retention policy.
+- JSON Schema Draft 2020-12, organized by message family with shared common definitions and versioned $id values.
+- RFC 8785 JCS followed by SHA-256 for confirmation parameter hashing.
+- Per-device asymmetric key pairs, with private keys retained locally and public keys stored by the backend; credentials are revocable and rotatable.
+- Security-audit retention controlled by OUTPOST_AUDIT_RETENTION_MS; the initial deployment target is seven days.
+- System default command timeout of 60,000 ms, global maximum of 300,000 ms, and optional MCP-client timeout requests subject to account policy.
 
-These details do not change the decisions about protocol boundaries, identifiers, timeout bounds, concurrency, deduplication, capability matching, reconnect policy, or confirmation requirements.
+Still to be completed before schema freeze:
+
+1. Complete operation-specific parameter and result schemas, including validation constraints.
+2. Exact device challenge/signature protocol, supported algorithms, enrollment, and recovery details.
+3. Audit storage technology, access controls, and implementation of append-only guarantees.
+4. Final operation-to-confirmation classification and capability authorization matrix.
+
+These implementation details do not reopen the decisions recorded above.
