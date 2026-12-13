@@ -1,9 +1,0 @@
-node_modules
-.bun-cache
-dist
-.data
-.output
-.env
-.env.local
-.binary-entry.ts
-*.log
