@@ -1,6 +1,6 @@
-﻿# ADR-0003 — Languages and tooling
+# ADR-0003 — Languages and tooling
 
-**Status:** Proposed  
+**Status:** Accepted
 **Date:** 2026-12-13
 
 ## Decision

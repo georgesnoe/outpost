@@ -1,6 +1,6 @@
 # System architecture
 
-**Status:** Proposed — core architectural decisions accepted; implementation details pending.
+**Status:** Accepted for V1 implementation.
 
 ## Context
 

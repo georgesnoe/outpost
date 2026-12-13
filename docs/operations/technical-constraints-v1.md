@@ -1,6 +1,6 @@
 # Desktop operation technical constraints V1
 
-**Status:** Defined V1 implementation baseline, pending final review before implementation. These values are protocol defaults and upper bounds, not promises that every operating system exposes every field.
+**Status:** Approved V1 implementation baseline. These values are protocol defaults and upper bounds, not promises that every operating system exposes every field.
 
 ## 1. Common limits
 
@@ -26,7 +26,7 @@
 
 - `screen.list` and `window.list` identifiers are opaque and valid only for the current agent session. They must be revalidated before capture.
 - `window.list` defaults to including minimized windows and excluding untitled windows; maximum 1,000 entries.
-- `screen.capture`: default target is the primary display; default format PNG; JPEG quality defaults to 85. Maximum requested dimensions are 7,680 × 4,320.
+- `screen.capture`: default target is the primary display; default format PNG; JPEG quality defaults to 85. Maximum requested dimensions are 7,680 Ã— 4,320.
 - The agent downsizes/re-encodes as needed to keep the inline image at or below 512 KiB. If it cannot produce a useful image within that limit, it returns `image_too_large` with guidance to lower dimensions or choose JPEG. The future transfer channel may remove this inline cap without changing MCP's image-content result.
 - UDCP V1 carries inline image bytes as Base64 with explicit media type and byte length. Backend converts them to native MCP image content. MCP clients must not be given Base64 text as the only image representation.
 - `screen.capture` is visible in the local audit/activity UI. Per-request approval is the default; a persistent no-repeat-approval grant may be enabled and revoked in desktop settings.
@@ -37,15 +37,15 @@
 - `process.list` defaults to 100 entries and has a maximum of 5,000. Network endpoint metadata is best-effort; inaccessible fields produce partial results rather than empty claims.
 - Listening endpoints identify protocol, local address, and port. UDP endpoints are reported as bound/listening sockets; they are not described as TCP-style established listeners.
 - `process.open` launches an executable directly; it MUST NOT invoke a shell or interpret a command string. Arguments are a separate array. Custom environment overrides are not part of V1. The executable and working directory must be accessible to the logged-in OS account.
-- `process.close` accepts 1–100 process identities. `force_close` defaults to false and applies to every item in that request. Each result is reported independently.
+- `process.close` accepts 1â€“100 process identities. `force_close` defaults to false and applies to every item in that request. Each result is reported independently.
 - Normal close requests graceful termination. Forced close terminates immediately and always requires a fresh explicit per-request approval, including for agent-owned processes.
-- External-process normal-close grants may be one-time, per verified process identity, or global. The group confirmation UI has an explicit “apply the same decision to all processes concerned” option. Grouping a decision does not make it persistent unless the user separately chooses a persistent scope.
+- External-process normal-close grants may be one-time, per verified process identity, or global. The group confirmation UI has an explicit â€œapply the same decision to all processes concernedâ€ option. Grouping a decision does not make it persistent unless the user separately chooses a persistent scope.
 
 ## 5. System information
 
 - `system.info` with no `sections` returns all seven sections. An explicitly supplied array must contain at least one unique section.
 - CPU utilization is a short-window sample (250 ms where supported); the result includes a measurement timestamp. Unsupported metrics are null, not zero. The `network` section includes locally listening TCP/UDP ports with local address and best-effort owning process identity.
-- Storage and memory quantities are bytes. Uptime is seconds. Percentages are in the inclusive range 0–100.
+- Storage and memory quantities are bytes. Uptime is seconds. Percentages are in the inclusive range 0â€“100.
 - Hostname, hardware model, volume names, and device identifiers are disclosed only when `system.info` permission is granted.
 
 ## 6. Network
@@ -53,7 +53,7 @@
 - Every network operation requires its own operation permission and a scope permission. Scope is `lan` or `external`; interfaces and discovery are LAN-only. A scope grant does not imply another operation grant.
 - `network.interfaces` returns local interface configuration only. `network.connections` requires an explicit scope and returns only matching local/remote endpoints.
 - V1 port checks and connectivity tests use TCP. UDP reachability and ICMP echo are intentionally excluded because a lack of response is not reliable evidence of unavailability.
-- `network.port_check` timeout defaults to 1,500 ms, range 100–5,000 ms. `network.connectivity` timeout defaults to 3,000 ms, range 100–10,000 ms.
+- `network.port_check` timeout defaults to 1,500 ms, range 100â€“5,000 ms. `network.connectivity` timeout defaults to 3,000 ms, range 100â€“10,000 ms.
 - DNS resolution is enabled by default for hostname targets. DNS lookups are network activity and are covered by the same scope authorization.
 - `network.discovery` is LAN-only. With no CIDR, the agent selects the directly connected subnet on the selected interface. If that subnet contains more than 256 usable targets, discovery fails with `range_too_large`; the caller must supply a narrower CIDR.
 - Explicit discovery CIDRs must be within private/local unicast space and contain at most 256 addresses. For IPv4 the broadest accepted prefix is /24; for IPv6 it is /120. Multicast, broadcast, unspecified, and loopback ranges are rejected.

@@ -1,4 +1,4 @@
-# Outpost — documentation
+# Outpost - documentation
 
 Outpost lets an authorized AI client interact with a user's selected computer through an Outpost-hosted MCP service.
 
@@ -53,4 +53,4 @@ The repository may have a root package.json for Bun scripts, without a pnpm work
 
 ## Scope rule
 
-This phase changes documentation only. Do not initialize Cargo, Bun, frontend, backend, or mobile projects; do not install dependencies. Backend implementation begins only after the documentation is reviewed and approved.
+The documentation has been reviewed and approved. Backend initialization is underway in apps/backend/. Dependencies and additional application projects will be introduced deliberately as their implementation phases begin.
