@@ -1,0 +1,21 @@
+{
+  "operation": "network.discovery",
+  "parameters": {
+    "interface_id": "if-1",
+    "cidr": "10.0.0.0/16",
+    "max_hosts": 65536,
+    "deadline_ms": 30000,
+    "concurrency": 32,
+    "probe_timeout_ms": 1500
+  },
+  "result": {
+    "cidr": "10.0.0.0/16",
+    "interface_id": "if-1",
+    "hosts": [],
+    "scanned_count": 0,
+    "responsive_count": 0,
+    "partial": false,
+    "started_at": "2026-12-13T12:00:00Z",
+    "finished_at": "2026-12-13T12:00:00Z"
+  }
+}

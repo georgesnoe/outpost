@@ -1,0 +1,19 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.outpost.dev/udcp/v1/index.schema.json",
+  "title": "Outpost UDCP V1 message schema entry point",
+  "oneOf": [
+    {
+      "$ref": "./session/messages.schema.json"
+    },
+    {
+      "$ref": "./device/messages.schema.json"
+    },
+    {
+      "$ref": "./command/messages.schema.json"
+    },
+    {
+      "$ref": "./events/messages.schema.json"
+    }
+  ]
+}

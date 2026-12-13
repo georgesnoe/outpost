@@ -69,7 +69,7 @@ Schemas are organized by message family under docs/udcp/schemas/v1/:
 - events/ contains asynchronous event messages.
 - index.schema.json is the versioned entry point.
 
-Each message family has its own schema and references shared definitions. Every schema declares a stable, versioned $id. The schema set is the source of truth; generated Rust and TypeScript types MUST NOT drift from it.
+Each message family has its own schema and references shared definitions. Every schema declares a stable, versioned $id. The schema set is the source of truth; generated Rust and TypeScript types MUST NOT drift from it. The versioned entry point is docs/udcp/schemas/v1/index.schema.json; operation parameter/result contracts are under operations/ and indexed by operations/index.schema.json. Shared valid and invalid fixtures are under fixtures/ and are mandatory conformance inputs.
 
 For deterministic hashing of confirmation parameters, implementations MUST use JSON Canonicalization Scheme (JCS), RFC 8785, before computing SHA-256. The hash covers the canonical JSON representation of the exact parameters object, not the enclosing command or transport frame. Implementations MUST use compatible RFC 8785 implementations and shared test vectors.
 
@@ -640,11 +640,11 @@ The following are decided for V1:
 - Security-audit retention controlled by OUTPOST_AUDIT_RETENTION_MS; the initial deployment target is seven days.
 - System default command timeout of 60,000 ms, global maximum of 300,000 ms, and optional MCP-client timeout requests subject to account policy.
 
-Still to be completed before schema freeze:
+Still to be completed before implementation:
 
-1. Complete operation-specific parameter and result schemas, including validation constraints.
-2. Exact device challenge/signature protocol, supported algorithms, enrollment, and recovery details.
-3. Audit storage technology, access controls, and implementation of append-only guarantees.
-4. Final operation-to-confirmation classification and capability authorization matrix.
+1. Exact device challenge/signature protocol, supported algorithms, enrollment, and recovery details.
+2. Audit storage technology, access controls, and implementation of append-only guarantees.
+3. Platform-specific operation adapters and integration tests.
+4. Authorization UI integration and end-to-end verification of operation-specific confirmation policies.
 
-These implementation details do not reopen the decisions recorded above.
+Operation parameter/result schemas and initial conformance fixtures are now documented under docs/udcp/schemas/v1/. Their runtime security invariants still require semantic conformance tests beyond JSON Schema validation.

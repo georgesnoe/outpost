@@ -1,0 +1,13 @@
+{
+  "parameters": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "path": "draft.txt",
+    "new_name": "final.txt"
+  },
+  "result": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "old_path": "draft.txt",
+    "new_path": "final.txt",
+    "renamed": true
+  }
+}

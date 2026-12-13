@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.outpost.dev/udcp/v1/operations/screen.list.schema.json",
+  "title": "screen.list operation contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "parameters": {
+      "$ref": "#/$defs/parameters"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    }
+  },
+  "required": ["parameters", "result"],
+  "$defs": {
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "required": []
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "display_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "is_primary": {
+                "type": "boolean"
+              },
+              "bounds": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "integer"
+                  },
+                  "y": {
+                    "type": "integer"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["x", "y", "width", "height"]
+              },
+              "scale_factor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "orientation": {
+                "type": "string",
+                "enum": [
+                  "landscape",
+                  "portrait",
+                  "landscape_flipped",
+                  "portrait_flipped",
+                  "unknown"
+                ]
+              }
+            },
+            "required": ["display_id", "is_primary", "bounds"]
+          }
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": ["displays", "captured_at"]
+    }
+  }
+}

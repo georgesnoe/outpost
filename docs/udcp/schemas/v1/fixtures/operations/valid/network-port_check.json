@@ -1,0 +1,20 @@
+{
+  "parameters": {
+    "target": "remote",
+    "scope": "lan",
+    "host": "192.168.1.20",
+    "port": 8080,
+    "protocol": "tcp",
+    "timeout_ms": 1500
+  },
+  "result": {
+    "host": "192.168.1.20",
+    "port": 8080,
+    "protocol": "tcp",
+    "reachable": true,
+    "method": "tcp_connect",
+    "latency_ms": 2.5,
+    "checked_at": "2026-12-13T12:00:00Z",
+    "reason": "open"
+  }
+}

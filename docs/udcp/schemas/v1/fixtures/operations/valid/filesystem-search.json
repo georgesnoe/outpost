@@ -1,0 +1,12 @@
+{
+  "parameters": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "path": "",
+    "query": "report"
+  },
+  "result": {
+    "items": [],
+    "next_cursor": null,
+    "partial": false
+  }
+}

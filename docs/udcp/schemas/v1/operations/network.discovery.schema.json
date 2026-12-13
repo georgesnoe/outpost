@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.outpost.dev/udcp/v1/operations/network.discovery.schema.json",
+  "title": "network.discovery operation contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "parameters": {
+      "$ref": "#/$defs/parameters"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    }
+  },
+  "required": ["parameters", "result"],
+  "$defs": {
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interface_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "cidr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "max_hosts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "default": 256
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 30000,
+          "default": 30000
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32,
+          "default": 32
+        },
+        "probe_timeout_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 3000,
+          "default": 1500
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "maxItems": 16,
+          "uniqueItems": true,
+          "default": []
+        }
+      },
+      "required": []
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cidr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "interface_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "status": {
+                "type": "string",
+                "enum": ["responsive", "no_response", "filtered", "error"]
+              },
+              "hostname": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mac_address": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "open_ports": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                }
+              }
+            },
+            "required": [
+              "address",
+              "status",
+              "hostname",
+              "mac_address",
+              "open_ports"
+            ]
+          }
+        },
+        "scanned_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "responsive_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "cidr",
+        "interface_id",
+        "hosts",
+        "scanned_count",
+        "responsive_count",
+        "partial",
+        "started_at",
+        "finished_at"
+      ]
+    }
+  }
+}

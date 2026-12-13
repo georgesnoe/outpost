@@ -1,0 +1,71 @@
+{
+  "parameters": {
+    "sections": [
+      "os",
+      "hardware",
+      "memory",
+      "storage",
+      "resources",
+      "outpost",
+      "network"
+    ]
+  },
+  "result": {
+    "os": {
+      "name": "Windows",
+      "version": "11",
+      "uptime_seconds": 86400,
+      "build": null,
+      "edition": null,
+      "kernel": null,
+      "hostname": null
+    },
+    "hardware": {
+      "system_architecture": "x86_64",
+      "process_architecture": "x86_64",
+      "cpu_model": null,
+      "physical_cores": null,
+      "logical_cores": null,
+      "manufacturer": null,
+      "model": null
+    },
+    "memory": {
+      "physical_total_bytes": 17179869184,
+      "physical_available_bytes": 8589934592,
+      "physical_used_bytes": null,
+      "virtual_total_bytes": null,
+      "virtual_available_bytes": null
+    },
+    "storage": [],
+    "resources": {
+      "cpu_percent": 12.5,
+      "memory_percent": 50,
+      "process_count": 180,
+      "system_load": null
+    },
+    "outpost": {
+      "agent_version": "0.1.0",
+      "udcp_versions": ["1.0"],
+      "backend_connection": "connected",
+      "device_id": "019b0000-0000-7000-8000-000000000001"
+    },
+    "network": {
+      "listening_ports": [
+        {
+          "protocol": "tcp",
+          "local_address": "127.0.0.1",
+          "port": 8080,
+          "process_id": 1234,
+          "process_name": "example-service"
+        },
+        {
+          "protocol": "udp",
+          "local_address": "0.0.0.0",
+          "port": 5353,
+          "process_id": null,
+          "process_name": null
+        }
+      ]
+    }
+  }
+}

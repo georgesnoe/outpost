@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.outpost.dev/udcp/v1/operations/filesystem.read.schema.json",
+  "title": "filesystem.read operation contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "parameters": {
+      "$ref": "#/$defs/parameters"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    }
+  },
+  "required": ["parameters", "result"],
+  "$defs": {
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(?:/|$))(?!.*\\\\).*$"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 524288,
+          "default": 524288
+        }
+      },
+      "required": ["root_id", "path"]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(?:/|$))(?!.*\\\\).*$"
+        },
+        "content": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "text"
+                },
+                "encoding": {
+                  "const": "utf-8"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 700000
+                }
+              },
+              "required": ["kind", "encoding", "text"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "binary"
+                },
+                "encoding": {
+                  "const": "base64"
+                },
+                "data_base64": {
+                  "type": "string",
+                  "maxLength": 700000
+                },
+                "media_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                }
+              },
+              "required": ["kind", "encoding", "data_base64", "media_type"]
+            }
+          ]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "bytes_returned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "eof": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "root_id",
+        "path",
+        "content",
+        "size_bytes",
+        "offset",
+        "bytes_returned",
+        "eof"
+      ]
+    }
+  }
+}

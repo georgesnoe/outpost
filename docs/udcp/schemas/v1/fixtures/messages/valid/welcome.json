@@ -1,0 +1,35 @@
+{
+  "protocol": "udcp",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "type": "welcome",
+  "message_id": "019b0000-0000-7000-8000-000000000010",
+  "sent_at": "2026-12-13T12:00:00Z",
+  "source": {
+    "kind": "backend"
+  },
+  "target": {
+    "kind": "agent",
+    "device_id": "019b0000-0000-7000-8000-000000000002"
+  },
+  "payload": {
+    "session_id": "019b0000-0000-7000-8000-000000000012",
+    "selected_version": {
+      "major": 1,
+      "minor": 0
+    },
+    "heartbeat_interval_ms": 30000,
+    "offline_after_missed_heartbeats": 4,
+    "command_policy": {
+      "default_timeout_ms": 60000,
+      "minimum_timeout_ms": 1000,
+      "maximum_timeout_ms": 300000,
+      "deduplication_retention_ms": 86400000,
+      "max_active_commands": 5,
+      "max_queued_commands": 20
+    },
+    "server_time": "2026-12-13T12:00:00Z"
+  }
+}

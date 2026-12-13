@@ -1,0 +1,19 @@
+{
+  "parameters": {
+    "source_root_id": "019b0000-0000-7000-8000-000000000001",
+    "source_path": "draft.txt",
+    "destination_root_id": "019b0000-0000-7000-8000-000000000001",
+    "destination_path": "archive/draft.txt"
+  },
+  "result": {
+    "source": {
+      "root_id": "019b0000-0000-7000-8000-000000000001",
+      "path": "draft.txt"
+    },
+    "destination": {
+      "root_id": "019b0000-0000-7000-8000-000000000001",
+      "path": "archive/draft.txt"
+    },
+    "moved": true
+  }
+}

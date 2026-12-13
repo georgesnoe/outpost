@@ -1,0 +1,21 @@
+{
+  "protocol": "udcp",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "type": "goodbye",
+  "message_id": "019b0000-0000-7000-8000-000000000010",
+  "sent_at": "2026-12-13T12:00:00Z",
+  "source": {
+    "kind": "agent",
+    "device_id": "019b0000-0000-7000-8000-000000000002"
+  },
+  "target": {
+    "kind": "backend"
+  },
+  "payload": {
+    "reason": "agent_shutdown",
+    "message": "User requested shutdown"
+  }
+}

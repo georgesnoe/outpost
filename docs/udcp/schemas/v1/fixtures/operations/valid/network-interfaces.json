@@ -1,0 +1,26 @@
+{
+  "parameters": {
+    "include_down": false
+  },
+  "result": {
+    "interfaces": [
+      {
+        "interface_id": "if-ethernet-1",
+        "name": "Ethernet",
+        "status": "up",
+        "addresses": [
+          {
+            "address": "192.168.1.10",
+            "prefix_length": 24,
+            "family": "ipv4"
+          }
+        ],
+        "is_loopback": false,
+        "description": null,
+        "mac_address": null
+      }
+    ],
+    "partial": false,
+    "captured_at": "2026-12-13T12:00:00Z"
+  }
+}

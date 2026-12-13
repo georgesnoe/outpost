@@ -23,7 +23,7 @@
 - [ ] Approve system architecture.
 - [ ] Approve OAuth client registration, scopes, token, and consent details.
 - [x] Define V1 desktop operation families and functional contracts, including local permission and confirmation policies.
-- [ ] Complete operation-specific UDCP schemas and conformance fixtures (schema dialect and organization approved).
+- [x] Complete initial operation-specific UDCP Draft 2020-12 schemas and positive/negative conformance fixtures.
 - [ ] Approve security model and detailed command safety boundaries.
 
 ## Phase 1 — Backend

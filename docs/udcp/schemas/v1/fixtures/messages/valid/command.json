@@ -1,0 +1,33 @@
+{
+  "protocol": "udcp",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "type": "command",
+  "message_id": "019b0000-0000-7000-8000-000000000010",
+  "sent_at": "2026-12-13T12:00:00Z",
+  "source": {
+    "kind": "backend"
+  },
+  "target": {
+    "kind": "agent",
+    "device_id": "019b0000-0000-7000-8000-000000000002"
+  },
+  "payload": {
+    "command_id": "019b0000-0000-7000-8000-000000000011",
+    "operation": "filesystem.list",
+    "capability_version": 1,
+    "parameters": {
+      "root_id": "019b0000-0000-7000-8000-000000000002",
+      "path": ""
+    },
+    "timeout_ms": 60000,
+    "deadline": "2026-12-13T12:01:00Z",
+    "idempotency": "not_guaranteed",
+    "authorization": {
+      "policy_decision_id": "019b0000-0000-7000-8000-000000000013",
+      "confirmation": null
+    }
+  }
+}

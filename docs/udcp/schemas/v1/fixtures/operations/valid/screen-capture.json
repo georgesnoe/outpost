@@ -1,0 +1,28 @@
+{
+  "parameters": {
+    "target": {
+      "type": "display",
+      "display_id": "display-1"
+    },
+    "format": "png",
+    "max_width": 1920,
+    "max_height": 1080
+  },
+  "result": {
+    "target": {
+      "type": "display",
+      "display_id": "display-1"
+    },
+    "captured_at": "2026-12-13T12:00:00Z",
+    "width": 1920,
+    "height": 1080,
+    "format": "png",
+    "image": {
+      "media_type": "image/png",
+      "encoding": "base64",
+      "data_base64": "iVBORw0KGgo=",
+      "byte_length": 8
+    },
+    "truncated": false
+  }
+}

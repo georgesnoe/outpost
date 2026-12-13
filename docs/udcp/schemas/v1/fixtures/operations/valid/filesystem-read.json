@@ -1,0 +1,19 @@
+{
+  "parameters": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "path": "notes.txt"
+  },
+  "result": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "path": "notes.txt",
+    "content": {
+      "kind": "text",
+      "encoding": "utf-8",
+      "text": "Hello Outpost"
+    },
+    "size_bytes": 13,
+    "offset": 0,
+    "bytes_returned": 13,
+    "eof": true
+  }
+}

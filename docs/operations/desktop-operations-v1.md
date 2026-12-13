@@ -1,6 +1,6 @@
 # Desktop operations V1
 
-**Status:** Functional contract approved for documentation; machine-readable schemas and platform-specific implementation details remain pending.
+**Status:** Functional contract and initial machine-readable V1 schemas documented; platform-specific implementation details remain pending.
 
 This document defines the initial desktop operations exposed through MCP and executed by the local Outpost agent. MCP tool names are the public operation names. UDCP transports the same operation identifier, validated parameters, authorization context, and result independently of transport.
 
@@ -86,7 +86,7 @@ process.list may return PID, executable/name, executable path when accessible, s
 
 process.list supports filtering by available process attributes, including name, PID, owner, and status where the platform exposes them.
 
-process.open starts the requested executable/application and returns the resulting process identity and available launch metadata. It is governed by its own configurable permission. Launch arguments and working directory, if supported, must be validated and must not silently become arbitrary shell execution.
+process.open starts the requested executable/application directly (never through a shell) and returns the resulting process identity and available launch metadata. It is governed by its own configurable permission. Arguments are a separate array; arbitrary environment overrides are not supported in V1.
 
 ### 4.2 process.close behavior
 
@@ -102,7 +102,7 @@ process.close accepts a list of process identities. The agent verifies each iden
 
 For external processes, authorization may be granted once for the current request, remembered for a specific verified process identity, or configured globally for normal closure of external processes. Global permission does not silently authorize forced termination.
 
-When multiple processes require approval, the desktop application presents one grouped confirmation. The user may select “apply the same decision to all processes concerned,” mirroring the familiar batch-confirmation pattern. Without that choice, the decision applies only to the selected process. Existing permissions are evaluated individually before constructing the group. A grouped decision is not automatically persistent; persistence must be explicitly selected and its scope shown.
+When multiple processes require approval, the desktop application presents one grouped confirmation. The user may select â€œapply the same decision to all processes concerned,â€ mirroring the familiar batch-confirmation pattern. Without that choice, the decision applies only to the selected process. Existing permissions are evaluated individually before constructing the group. A grouped decision is not automatically persistent; persistence must be explicitly selected and its scope shown.
 
 ## 5. System information
 
@@ -118,8 +118,9 @@ Supported sections:
 - storage: accessible volumes, capacity, used/free bytes, filesystem, and mount point/drive letter.
 - resources: current CPU and memory utilization, system load where supported, and process count.
 - outpost: agent version, supported UDCP protocol version, backend connection state, and registered device identifier.
+- network: locally listening TCP/UDP ports, local addresses, and best-effort owning process identity.
 
-Memory and storage quantities are expressed in bytes; durations in seconds; percentages in the range 0–100. Unavailable or inaccessible values are null or explicitly marked unavailable, never fabricated. Platform-dependent metrics include availability/measurement metadata where useful.
+Memory and storage quantities are expressed in bytes; durations in seconds; percentages in the range 0â€“100. Unavailable or inaccessible values are null or explicitly marked unavailable, never fabricated. Platform-dependent metrics include availability/measurement metadata where useful.
 
 ### 5.2 Permission
 
@@ -152,7 +153,7 @@ Granting LAN access does not grant external-network access. Granting external ac
 
 By default, network.discovery is limited to the directly connected local subnet selected by the user or determined from the active interface. Additional subnets may be supplied explicitly in CIDR notation and require explicit authorization for the requested range. A range approval may be configured as one-time or persistent according to desktop policy.
 
-Discovery must have configurable safety limits for maximum target range/host count, execution deadline, and probe concurrency. The desktop confirmation must show the exact target range(s) and scope before authorization. Numeric defaults and platform-specific probing methods are implementation details to be fixed before schema freeze. Discovery is not a general-purpose Internet scanner.
+Discovery must have configurable safety limits for maximum target range/host count, execution deadline, and probe concurrency. The desktop confirmation must show the exact target range(s) and scope before authorization. Numeric defaults and probe constraints are specified in technical-constraints-v1.md. Discovery is not a general-purpose Internet scanner.
 
 ### 6.4 Result semantics
 
@@ -178,9 +179,14 @@ Network results identify the interface/scope and target that were examined, the 
 
 ## 8. Deferred implementation details
 
-The functional behavior above is approved, but the following require detailed technical design before schema freeze or implementation: exact JSON parameter/result schemas; platform-specific display/window/process identity APIs; process launch argument policy; precise network probe methods and numeric limits; filesystem cross-root move semantics; image payload representation inside UDCP; and authorization UI wire-up. These details must preserve the functional and security rules in this document.
+Machine-readable parameter/result schemas and initial conformance fixtures are now maintained under ../udcp/schemas/v1/. Initial numeric limits, defaults, image payload constraints, and network probing boundaries are fixed in technical-constraints-v1.md.
+
+Still pending before implementation are platform-specific display/window/process identity APIs, the exact OS permission and authorization UI integration, device challenge/signature implementation details, audit storage/access-control implementation, and platform-specific integration tests. These implementation details must preserve the functional and security rules in this document.
 
 ## Related documents
+
+- technical-constraints-v1.md
+- ../udcp/schemas/v1/README.md
 
 - ../udcp/specification-v1.md
 - ../security/security-model.md

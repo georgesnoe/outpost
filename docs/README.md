@@ -46,7 +46,8 @@ The repository may have a root package.json for Bun scripts, without a pnpm work
 - architecture/: system boundaries and flows.
 - decisions/: architecture decision records.
 - udcp/: protocol overview and normative V1 specification.
-- operations/: functional contracts and authorization rules for desktop V1 operations.
+- operations/: functional contracts, authorization rules, and technical constraints for desktop V1 operations.
+- udcp/schemas/v1/: Draft 2020-12 message-family and per-operation schemas plus conformance fixtures.
 - security/: OAuth, device identity, authorization, and threats.
 - planning/: delivery phases and non-goals.
 

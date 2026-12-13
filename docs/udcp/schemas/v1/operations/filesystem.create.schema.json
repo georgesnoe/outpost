@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.outpost.dev/udcp/v1/operations/filesystem.create.schema.json",
+  "title": "filesystem.create operation contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "parameters": {
+      "$ref": "#/$defs/parameters"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    }
+  },
+  "required": ["parameters", "result"],
+  "$defs": {
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(?:/|$))(?!.*\\\\).*$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["file", "directory"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 524288
+        },
+        "create_parents": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": ["root_id", "path", "kind"]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 4096,
+              "pattern": "^(?!/)(?!.*(^|/)\\.\\.(?:/|$))(?!.*\\\\).*$"
+            },
+            "kind": {
+              "type": "string",
+              "enum": ["file", "directory", "symlink", "other"]
+            },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "modified_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "is_directory": {
+                  "type": "boolean"
+                },
+                "mime_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "extension": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                }
+              },
+              "required": ["is_directory"]
+            }
+          },
+          "required": ["name", "path", "kind"]
+        },
+        "created": {
+          "const": true
+        }
+      },
+      "required": ["entry", "created"]
+    }
+  }
+}

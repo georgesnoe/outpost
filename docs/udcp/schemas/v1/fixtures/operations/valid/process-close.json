@@ -1,0 +1,22 @@
+{
+  "parameters": {
+    "processes": [
+      {
+        "pid": 1200,
+        "identity": "pid-1200-start-abc"
+      }
+    ],
+    "force_close": false
+  },
+  "result": {
+    "results": [
+      {
+        "pid": 1200,
+        "identity": "pid-1200-start-abc",
+        "status": "closed",
+        "method": "graceful",
+        "error": null
+      }
+    ]
+  }
+}

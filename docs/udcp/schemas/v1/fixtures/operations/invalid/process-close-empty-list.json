@@ -1,0 +1,10 @@
+{
+  "operation": "process.close",
+  "parameters": {
+    "processes": [],
+    "force_close": false
+  },
+  "result": {
+    "results": []
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "operation": "filesystem.read",
+  "parameters": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "path": "../secrets.txt"
+  },
+  "result": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "path": "../secrets.txt",
+    "content": {
+      "kind": "text",
+      "encoding": "utf-8",
+      "text": ""
+    },
+    "size_bytes": 0,
+    "offset": 0,
+    "bytes_returned": 0,
+    "eof": true
+  }
+}

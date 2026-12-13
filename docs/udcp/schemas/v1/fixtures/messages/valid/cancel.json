@@ -1,0 +1,21 @@
+{
+  "protocol": "udcp",
+  "version": {
+    "major": 1,
+    "minor": 0
+  },
+  "type": "cancel",
+  "message_id": "019b0000-0000-7000-8000-000000000010",
+  "sent_at": "2026-12-13T12:00:00Z",
+  "source": {
+    "kind": "backend"
+  },
+  "target": {
+    "kind": "agent",
+    "device_id": "019b0000-0000-7000-8000-000000000002"
+  },
+  "payload": {
+    "command_id": "019b0000-0000-7000-8000-000000000011",
+    "reason": "caller_cancelled"
+  }
+}

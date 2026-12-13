@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.outpost.dev/udcp/v1/operations/index.schema.json",
+  "title": "Outpost UDCP V1 operation contract index",
+  "oneOf": [
+    {
+      "$ref": "./filesystem.list.schema.json"
+    },
+    {
+      "$ref": "./filesystem.read.schema.json"
+    },
+    {
+      "$ref": "./filesystem.search.schema.json"
+    },
+    {
+      "$ref": "./filesystem.create.schema.json"
+    },
+    {
+      "$ref": "./filesystem.move.schema.json"
+    },
+    {
+      "$ref": "./filesystem.rename.schema.json"
+    },
+    {
+      "$ref": "./filesystem.delete.schema.json"
+    },
+    {
+      "$ref": "./screen.list.schema.json"
+    },
+    {
+      "$ref": "./window.list.schema.json"
+    },
+    {
+      "$ref": "./screen.capture.schema.json"
+    },
+    {
+      "$ref": "./process.list.schema.json"
+    },
+    {
+      "$ref": "./process.open.schema.json"
+    },
+    {
+      "$ref": "./process.close.schema.json"
+    },
+    {
+      "$ref": "./system.info.schema.json"
+    },
+    {
+      "$ref": "./network.interfaces.schema.json"
+    },
+    {
+      "$ref": "./network.connections.schema.json"
+    },
+    {
+      "$ref": "./network.port_check.schema.json"
+    },
+    {
+      "$ref": "./network.connectivity.schema.json"
+    },
+    {
+      "$ref": "./network.discovery.schema.json"
+    }
+  ]
+}

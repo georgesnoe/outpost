@@ -1,0 +1,23 @@
+{
+  "parameters": {
+    "include_minimized": true,
+    "max_results": 100
+  },
+  "result": {
+    "windows": [
+      {
+        "window_id": "window-123",
+        "title": "Outpost",
+        "process_id": 1200,
+        "process_identity": "pid-1200-start-abc",
+        "application_name": "Outpost",
+        "visible": true,
+        "minimized": false,
+        "maximized": true,
+        "display_id": "display-1"
+      }
+    ],
+    "partial": false,
+    "captured_at": "2026-12-13T12:00:00Z"
+  }
+}

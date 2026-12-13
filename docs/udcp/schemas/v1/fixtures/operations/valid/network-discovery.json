@@ -1,0 +1,29 @@
+{
+  "parameters": {
+    "interface_id": "if-ethernet-1",
+    "cidr": "192.168.1.0/24",
+    "max_hosts": 256,
+    "deadline_ms": 30000,
+    "concurrency": 32,
+    "probe_timeout_ms": 1500,
+    "ports": [80, 443]
+  },
+  "result": {
+    "cidr": "192.168.1.0/24",
+    "interface_id": "if-ethernet-1",
+    "hosts": [
+      {
+        "address": "192.168.1.20",
+        "status": "responsive",
+        "hostname": "nas.local",
+        "mac_address": "00:11:22:33:44:55",
+        "open_ports": [80, 443]
+      }
+    ],
+    "scanned_count": 256,
+    "responsive_count": 1,
+    "partial": false,
+    "started_at": "2026-12-13T12:00:00Z",
+    "finished_at": "2026-12-13T12:00:00Z"
+  }
+}

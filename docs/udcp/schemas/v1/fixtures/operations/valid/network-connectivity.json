@@ -1,0 +1,21 @@
+{
+  "parameters": {
+    "scope": "external",
+    "host": "example.com",
+    "port": 443,
+    "protocol": "tcp",
+    "resolve_dns": true,
+    "timeout_ms": 3000
+  },
+  "result": {
+    "host": "example.com",
+    "resolved_addresses": ["203.0.113.10"],
+    "dns_resolved": true,
+    "reachable": true,
+    "port": 443,
+    "protocol": "tcp",
+    "latency_ms": 42,
+    "checked_at": "2026-12-13T12:00:00Z",
+    "reason": null
+  }
+}

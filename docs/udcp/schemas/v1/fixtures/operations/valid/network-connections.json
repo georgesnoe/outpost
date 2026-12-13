@@ -1,0 +1,12 @@
+{
+  "parameters": {
+    "scope": "lan",
+    "protocol": "tcp",
+    "max_results": 100
+  },
+  "result": {
+    "connections": [],
+    "partial": false,
+    "captured_at": "2026-12-13T12:00:00Z"
+  }
+}

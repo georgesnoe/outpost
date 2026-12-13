@@ -1,0 +1,18 @@
+{
+  "parameters": {
+    "executable": "C:/Program Files/Outpost/outpost.exe",
+    "arguments": ["--safe-mode"]
+  },
+  "result": {
+    "process": {
+      "pid": 1200,
+      "name": "outpost",
+      "status": "running",
+      "agent_owned": true,
+      "identity": "pid-1200-start-abc",
+      "listening_ports": [],
+      "connections": []
+    },
+    "started": true
+  }
+}

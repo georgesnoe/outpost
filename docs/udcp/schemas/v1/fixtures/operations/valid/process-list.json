@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "include_network": true,
+    "max_results": 100
+  },
+  "result": {
+    "processes": [],
+    "partial": false,
+    "captured_at": "2026-12-13T12:00:00Z"
+  }
+}

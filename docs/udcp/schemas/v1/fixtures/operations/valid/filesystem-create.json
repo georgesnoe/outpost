@@ -1,0 +1,18 @@
+{
+  "parameters": {
+    "root_id": "019b0000-0000-7000-8000-000000000001",
+    "path": "new-folder",
+    "kind": "directory"
+  },
+  "result": {
+    "entry": {
+      "name": "new-folder",
+      "path": "new-folder",
+      "kind": "directory",
+      "metadata": {
+        "is_directory": true
+      }
+    },
+    "created": true
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.outpost.dev/udcp/v1/operations/screen.capture.schema.json",
+  "title": "screen.capture operation contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "parameters": {
+      "$ref": "#/$defs/parameters"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    }
+  },
+  "required": ["parameters", "result"],
+  "$defs": {
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "primary"
+                }
+              },
+              "required": ["type"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "display"
+                },
+                "display_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": ["type", "display_id"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "window"
+                },
+                "window_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                }
+              },
+              "required": ["type", "window_id"]
+            }
+          ]
+        },
+        "format": {
+          "type": "string",
+          "enum": ["png", "jpeg"],
+          "default": "png"
+        },
+        "max_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7680
+        },
+        "max_height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4320
+        },
+        "jpeg_quality": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 85
+        }
+      },
+      "required": []
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "type": "object"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "format": {
+          "type": "string",
+          "enum": ["png", "jpeg"]
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media_type": {
+              "type": "string",
+              "enum": ["image/png", "image/jpeg"]
+            },
+            "encoding": {
+              "const": "base64"
+            },
+            "data_base64": {
+              "type": "string",
+              "maxLength": 700000
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 524288
+            }
+          },
+          "required": ["media_type", "encoding", "data_base64", "byte_length"]
+        },
+        "truncated": {
+          "const": false
+        }
+      },
+      "required": [
+        "target",
+        "captured_at",
+        "width",
+        "height",
+        "format",
+        "image",
+        "truncated"
+      ]
+    }
+  }
+}
