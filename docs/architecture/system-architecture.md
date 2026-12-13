@@ -94,7 +94,7 @@ The backend MUST NOT silently route a command to a different computer when the s
     AI client     -> MCP: tool call with Outpost OAuth access token
     MCP           -> backend policy: authenticated user + requested operation
     backend       -> device selection: resolve target and validate presence/capability
-    backend       -> confirmation: request explicit approval when operation is sensitive
+    backend       -> confirmation: request explicit approval when effective operation policy requires it
     backend       -> desktop agent: UDCP command with unique command ID and deadline
     desktop agent -> operating system: execute permitted operation
     desktop agent -> backend: UDCP acknowledgement and result/error
@@ -105,7 +105,7 @@ UDCP V1 uses UUIDv7 identifiers, a 60-second system-default command timeout, a 3
 
 An acknowledgement is not proof of completion. Since a lost response does not prove that execution did not occur, V1 does not blindly retry commands with an unknown outcome and does not promise exactly-once execution.
 
-Sensitive operations require explicit, operation-bound confirmation, even when general computer access has already been authorized. Confirmation is single-use, expires after 5 minutes by default, and is audited.
+Operations requiring interactive approval under the effective operation policy require explicit, operation-bound confirmation. Explicitly configured persistent grants may suppress repeated prompts only within their defined scope; they are revocable and audited. Forced process termination always requires explicit authorization. Confirmation is single-use, expires after 5 minutes by default, and is audited. See ../operations/desktop-operations-v1.md for operation-specific rules.
 
 ## Deployment constraints
 

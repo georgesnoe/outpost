@@ -24,7 +24,7 @@ Outpost lets an authorized AI client interact with a user's selected computer th
 - Outpost-generated identifiers use UUIDv7.
 - Capability versions must match exactly; protocol negotiation selects the highest common minor version within a common major.
 - Reconnect performs state reconciliation, not general event replay or automatic command resumption.
-- Sensitive operations require explicit, operation-bound, single-use confirmation, with a 5-minute default expiry and audit evidence.
+- Operations requiring interactive approval under effective policy use explicit, operation-bound, single-use confirmation (5-minute default expiry); persistent scoped grants are revocable and audited. Forced process termination always requires explicit authorization.
 - A timed-out command may have an unknown real-world outcome. V1 does not blindly retry it and does not promise exactly-once execution.
 
 ## Technology decisions
@@ -46,6 +46,7 @@ The repository may have a root package.json for Bun scripts, without a pnpm work
 - architecture/: system boundaries and flows.
 - decisions/: architecture decision records.
 - udcp/: protocol overview and normative V1 specification.
+- operations/: functional contracts and authorization rules for desktop V1 operations.
 - security/: OAuth, device identity, authorization, and threats.
 - planning/: delivery phases and non-goals.
 

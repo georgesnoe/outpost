@@ -22,6 +22,7 @@
 - [x] Define operation-bound confirmation and audit requirements.
 - [ ] Approve system architecture.
 - [ ] Approve OAuth client registration, scopes, token, and consent details.
+- [x] Define V1 desktop operation families and functional contracts, including local permission and confirmation policies.
 - [ ] Complete operation-specific UDCP schemas and conformance fixtures (schema dialect and organization approved).
 - [ ] Approve security model and detailed command safety boundaries.
 

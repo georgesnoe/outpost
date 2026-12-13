@@ -25,7 +25,7 @@ All transports MUST preserve the message semantics in this document. WebSocket i
 7. The agent MUST NOT execute a command that fails authentication, schema validation, capability validation, deadline validation, or authorization checks.
 8. Duplicate delivery MUST NOT cause a second execution of the same command ID.
 9. UDCP does not promise exactly-once execution.
-10. Sensitive operations require operation-bound, single-use confirmation.
+10. Operations requiring interactive approval under the effective policy require operation-bound, single-use confirmation. Persistent permission grants are represented by backend policy decisions and cannot be supplied or altered by an MCP client.
 11. Transport changes MUST NOT change message meaning or command state transitions.
 
 ## 3. Identifiers and common data types
@@ -242,36 +242,27 @@ Capability identifiers use lowercase dot-separated names, for example filesystem
 
 The agent advertises the capability versions it implements in hello. It MUST send a capabilities message when its supported capabilities change during a session.
 
-### 7.1 Initial desktop capability set
+### 7.1 Initial desktop operation set
 
-The initial desktop agent is expected to implement the following capability identifiers. The operation names below are the V1 vocabulary; each operation will receive a dedicated parameter and result schema before schema freeze.
+The V1 functional contracts for desktop operations are maintained in [Desktop operations V1](../operations/desktop-operations-v1.md). That document defines operation behavior, local permission boundaries, confirmation policies, result expectations, and deferred platform-specific details.
 
-| Capability / operation | Purpose                                                     |
-| ---------------------- | ----------------------------------------------------------- |
-| system.info            | Read basic operating-system and device information.         |
-| filesystem.list        | List directory entries and basic metadata.                  |
-| filesystem.read        | Read an authorized file's contents or a bounded text range. |
-| filesystem.search      | Search authorized directories for files or text.            |
-| filesystem.create      | Create a file or directory.                                 |
-| filesystem.move        | Move a file or directory.                                   |
-| filesystem.rename      | Rename a file or directory.                                 |
-| filesystem.delete      | Delete a file or directory.                                 |
-| screen.capture         | Capture the current screen.                                 |
-| applications.list      | List installed or currently available applications.         |
-| applications.open      | Launch an application.                                      |
-| processes.list         | List running processes and basic metadata.                  |
+The initial operation vocabulary is:
 
-Read-only operations MUST be constrained to user-authorized locations and data. Filesystem mutation operations MUST validate target paths and prevent traversal outside permitted roots. filesystem.delete is classified as sensitive and MUST require explicit confirmation. The final confirmation policy for other operations with side effects will be specified in the operation authorization matrix; no operation may infer authorization merely from capability support.
+| Family             | Operations                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| System             | system.info                                                                                                                   |
+| Filesystem         | filesystem.list, filesystem.read, filesystem.search, filesystem.create, filesystem.move, filesystem.rename, filesystem.delete |
+| Screen and windows | screen.list, window.list, screen.capture                                                                                      |
+| Process            | process.list, process.open, process.close                                                                                     |
+| Network            | network.interfaces, network.connections, network.port_check, network.connectivity, network.discovery                          |
 
-The list is the initial scope, not a promise that every platform supports every operation identically. An agent advertises only the operations and versions it actually implements on its platform.
+The public process namespace is process._; applications._ and processes.\* are not V1 operation namespaces.
 
-Backend support and agent support are intersected. A capability version is available only when the exact same integer version is supported by both sides and enabled by policy.
+Filesystem operations use user-authorized roots and relative paths. The user may explicitly enable broader filesystem access after a security warning in the desktop application. Screen, window, process, system, and network permissions are independently configurable as specified in the desktop operations document. Network operations additionally require an independently authorized LAN or external-network scope.
 
-Each command names exactly one capability and its required version. The backend MUST reject a command before dispatch when the selected device does not support that exact version. The agent MUST validate the capability and version again before execution.
+The agent advertises only operations and versions actually implemented on its platform. Capability support is not authorization. The backend and agent MUST enforce the operation and target-specific authorization policy independently.
 
-Capability support is not permission. Backend authorization is evaluated for every command, regardless of the advertised capability set.
-
-A breaking change to a capability's input, output, or execution semantics requires a new capability version. Backward-compatible optional fields may be added without incrementing the capability version.
+The MCP server MUST return captured images using MCP image content rather than requiring clients to interpret an arbitrary Base64 text result. The internal UDCP image representation is transport-independent and is specified separately from the MCP result mapping.
 
 ## 8. Command model
 
@@ -304,7 +295,7 @@ Rules:
 - The backend computes deadline and is authoritative for expiration.
 - idempotency is descriptive metadata; V1 does not promise exactly-once execution.
 - authorization contains backend policy context. It is not a replacement for transport authentication.
-- Sensitive commands include a non-null confirmation object as specified in section 12.
+- Commands requiring interactive approval under the effective operation policy include a non-null confirmation object as specified in section 12. Commands covered by an explicitly granted persistent policy carry the corresponding policy decision context instead.
 
 ### 8.2 Command admission and limits
 
@@ -507,7 +498,7 @@ Events that affect security or command audit MUST also be persisted through the 
 
 ### 12.1 Policy
 
-Sensitive operations always require explicit user confirmation, even if the user has granted general access to the computer. The backend MUST determine sensitivity from a server-controlled operation policy; the agent or MCP client cannot downgrade it.
+The backend MUST determine the effective authorization and confirmation requirements from server-controlled account policy and the user-configured desktop operation policy. The agent and MCP client cannot downgrade or alter that policy. When the effective policy requires an interactive decision, the user must explicitly approve the exact operation before dispatch. A persistent grant may suppress repeated prompts only when the user explicitly configured that grant through the desktop application and its scope covers the exact operation and target. Persistent grants are narrow policy decisions, are revocable, and are audited; they are not blanket consent. Some actions remain subject to an explicit per-request decision regardless of broader grants, including forced process termination. See ../operations/desktop-operations-v1.md for the V1 operation-specific rules.
 
 ### 12.2 Confirmation lifecycle
 
@@ -533,7 +524,7 @@ Sensitive operations always require explicit user confirmation, even if the user
       "parameters_sha256": "hex-encoded-sha256-of-canonical-parameters"
     }
 
-The confirmation expires after 5 minutes by default, is single-use, and is valid only for the exact command and parameter hash to which the backend binds it. The backend MUST prevent reuse. The agent MUST reject missing, expired, mismatched, or denied evidence for an operation marked sensitive.
+The confirmation expires after 5 minutes by default, is single-use, and is valid only for the exact command and parameter hash to which the backend binds it. The backend MUST prevent reuse. The agent MUST reject missing, expired, mismatched, or denied evidence whenever the effective policy requires interactive confirmation.
 
 The authenticated backend-to-agent channel is the trust channel for this evidence in V1. The agent does not accept confirmation claims supplied by an MCP client or arbitrary command parameter.
 
@@ -599,7 +590,7 @@ Future transports must map the same logical envelope and payloads. Transport-spe
 - Backend checks user, account membership, selected device, capability, and operation policy for every command.
 - Agent validates command structure, capability version, deadline, and confirmation evidence before execution.
 - Rate, size, queue, and concurrency limits are enforced.
-- Sensitive operations require explicit confirmation.
+- Operations requiring interactive approval under effective policy require explicit confirmation; persistent grants are policy-controlled and audited.
 - Logs redact credentials, tokens, secrets, and private content.
 - A device revoked during a session is disconnected and cannot receive new commands.
 
@@ -634,7 +625,7 @@ An implementation is UDCP V1-conformant only if it:
 - protects duplicate command IDs for 24 hours after terminal completion;
 - never blindly retries commands with unknown outcomes;
 - implements best-effort cancellation with truthful terminal state;
-- requires operation-bound confirmation for sensitive operations;
+- enforces operation-bound confirmation whenever the effective policy requires interactive approval, and validates persistent policy grants otherwise;
 - reconciles state after reconnect without general event replay;
 - preserves semantics across transport adapters;
 - redacts secrets and emits required audit records.

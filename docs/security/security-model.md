@@ -49,15 +49,19 @@ A human login does not automatically authorize an MCP client. An MCP token does 
 - Check membership and device-level access on every operation.
 - Enforce selected-device policy on the backend.
 - General consent to access a computer is not blanket permission for all operations.
-- Certain sensitive/high-impact operations always require explicit confirmation, even if general access has already been granted.
+- Operations requiring interactive approval under the effective policy require explicit confirmation; persistent grants may suppress repeated prompts only within their explicitly configured scope. Forced process termination always requires explicit authorization.
 - Bind confirmation to the exact command, target device, operation, and canonical parameter hash; expire it after 5 minutes by default and prevent reuse.
-- The backend MUST NOT dispatch a sensitive command before approval.
-- The agent MUST reject sensitive commands with missing, expired, denied, or mismatched confirmation evidence.
+- The backend MUST NOT dispatch a command requiring interactive approval before the user approves it.
+- The agent MUST reject commands requiring interactive approval when confirmation evidence is missing, expired, denied, or mismatched.
 - Audit confirmation request, decision, consumption, and final outcome in append-only records while redacting secrets and unnecessary private content.
 - Configure audit retention through OUTPOST_AUDIT_RETENTION_MS (milliseconds). The initial deployment configuration is seven days (604800000 ms); the configured period is independent of the 24-hour command deduplication window.
 - Give each desktop agent a unique asymmetric key pair. Keep the private key on the device in OS-provided secure storage, store only the public key on the backend, and support credential rotation and revocation.
 
-The precise list of operations requiring confirmation will be defined in the operation/capability policy. Filesystem deletion is already classified as sensitive and always requires explicit confirmation. The policy must also distinguish ordinary read operations, modifications with possible side effects, and sensitive or privileged operations. Sensitive operations cannot be downgraded to silent execution merely by broad account-level consent.
+Desktop operation permissions and confirmation rules are defined in ../operations/desktop-operations-v1.md. Permissions are denied by default and independently configurable by operation and applicable target/scope. Filesystem access is restricted to user-authorized roots unless the user explicitly enables broader filesystem access after a security warning in the desktop application. Filesystem move, rename, and delete require confirmation by default; the user may explicitly configure confirmation behavior per directory/root policy, including a narrowly scoped no-repeat-confirmation exception for a designated directory.
+
+Screen display enumeration, window enumeration, and screen capture have independent permissions. Screen capture may be configured for per-request approval or persistent authorization without repeated prompts. Process closure distinguishes agent-created processes from external processes; external normal closure requires authorization by default, while forced termination always requires explicit authorization. Batch process decisions may be applied to all listed processes only when the user selects that choice. Network permissions require both an operation grant and a separate LAN or external-network scope grant. Network discovery is limited to the directly connected local subnet by default; additional CIDR ranges require explicit authorization and bounded scanning controls.
+
+These user-configurable exceptions are specific policy grants, not blanket account consent. A client request cannot change local permissions or confirmation settings. The agent enforces local policy immediately before execution, and sensitive decisions/outcomes are audited. Full operation semantics are maintained in ../operations/desktop-operations-v1.md.
 
 ## Command safety and reliability
 
@@ -77,7 +81,7 @@ Stolen/replayed tokens; OAuth redirect manipulation, CSRF, code injection and mi
 
 ## Required mitigations
 
-PKCE S256 for public clients; strict redirect URI matching; transaction-bound state; resource-bound tokens; narrow scopes; short-lived access tokens; secure refresh-token handling; per-device revocable credentials; TLS on Internet transports; per-user/device/operation authorization; explicit confirmation for sensitive operations; deadlines, size/concurrency/rate limits and deduplication; append-only audit evidence and secret redaction.
+PKCE S256 for public clients; strict redirect URI matching; transaction-bound state; resource-bound tokens; narrow scopes; short-lived access tokens; secure refresh-token handling; per-device revocable credentials; TLS on Internet transports; per-user/device/operation authorization; operation-specific confirmation and persistent-grant enforcement; deadlines, size/concurrency/rate limits and deduplication; append-only audit evidence and secret redaction.
 
 ## Protocol reference
 

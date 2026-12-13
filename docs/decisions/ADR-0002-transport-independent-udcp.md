@@ -31,7 +31,7 @@ A transport adapter may define framing and transport metadata, but MUST preserve
 - Outpost-generated identifiers use UUIDv7.
 - Capability versions are matched exactly; protocol negotiation selects the highest common minor version within a common major.
 - Reconnect performs state reconciliation; V1 has no general durable event replay and does not automatically resume in-flight commands.
-- Sensitive operations require explicit, operation-bound, single-use confirmation, with a 5-minute default expiry and append-only audit evidence.
+- Operations requiring interactive approval under effective policy use explicit, operation-bound, single-use confirmation (5-minute default expiry); persistent scoped grants are revocable and audited. Forced process termination always requires explicit authorization.
 - A timeout or lost response does not prove non-execution. V1 does not blindly retry commands with an unknown outcome and does not promise exactly-once execution.
 
 The normative message contract is documented in ../udcp/specification-v1.md.

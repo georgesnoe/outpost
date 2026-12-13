@@ -93,7 +93,7 @@ The five-active-command limit is a protocol admission limit, not a guarantee tha
 
 ## Capabilities
 
-The initial desktop capability set covers system information; filesystem list, read, search, create, move, rename, and delete; screen capture; application listing and launch; and process listing. Each operation has its own capability identifier and version. The agent advertises only the operations supported by its platform.
+The initial desktop operation set covers system.info; filesystem.list/read/search/create/move/rename/delete; screen.list, window.list, screen.capture; process.list/open/close; and network.interfaces/connections/port_check/connectivity/discovery. Each operation has its own capability identifier and version. The agent advertises only the operations supported by its platform. Functional contracts and permission rules are defined in ../operations/desktop-operations-v1.md.
 
 Filesystem deletion is always sensitive and requires explicit user confirmation. Other operations with side effects are subject to the operation authorization matrix. Filesystem access is constrained to user-authorized locations and must prevent path traversal.
 
