@@ -1,3 +1,5 @@
+#:schema https://json.schemastore.org/cargo.json
+
 [workspace]
 members = ["apps/backend"]
 resolver = "3"
@@ -6,13 +8,26 @@ resolver = "3"
 async-trait = "0.1"
 axum = { version = "0.8", features = ["ws"] }
 dotenvy = "0.15"
-sea-orm = { version = "1.1", features = ["sqlx-postgres", "runtime-tokio-rustls", "macros", "with-uuid"] }
-sea-orm-migration = { version = "1.1", features = ["sqlx-postgres", "runtime-tokio-rustls"] }
+sea-orm = { version = "1.1", features = [
+  "sqlx-postgres",
+  "runtime-tokio-rustls",
+  "macros",
+  "with-uuid",
+] }
+sea-orm-migration = { version = "1.1", features = [
+  "sqlx-postgres",
+  "runtime-tokio-rustls",
+] }
 secrecy = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tokio = { version = "1", features = [
+  "macros",
+  "rt-multi-thread",
+  "net",
+  "signal",
+] }
 tower-http = { version = "0.6", features = ["trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
