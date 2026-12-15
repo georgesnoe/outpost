@@ -5,14 +5,23 @@ members = ["apps/backend"]
 resolver = "3"
 
 [workspace.dependencies]
+argon2 = "0.5"
 async-trait = "0.1"
 axum = { version = "0.8", features = ["ws"] }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
+ed25519-dalek = "2"
+futures-util = "0.3"
+hmac = "0.12"
+http-body-util = "0.1"
+rand = "0.8"
 sea-orm = { version = "1.1", features = [
   "sqlx-postgres",
   "runtime-tokio-rustls",
   "macros",
   "with-uuid",
+  "with-chrono",
 ] }
 sea-orm-migration = { version = "1.1", features = [
   "sqlx-postgres",
@@ -21,14 +30,20 @@ sea-orm-migration = { version = "1.1", features = [
 secrecy = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
 thiserror = "2"
 tokio = { version = "1", features = [
   "macros",
   "rt-multi-thread",
   "net",
   "signal",
+  "sync",
+  "time",
 ] }
+tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.6", features = ["trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+url = "2"
 uuid = { version = "1", features = ["v7", "serde"] }

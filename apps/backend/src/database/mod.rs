@@ -1,3 +1,5 @@
+pub mod entities;
+mod migrations;
 mod migrator;
 
 use sea_orm::{ConnectOptions, Database, DatabaseConnection, DbErr};

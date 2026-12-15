@@ -1,0 +1,486 @@
+use sea_orm_migration::prelude::*;
+
+#[derive(DeriveMigrationName)]
+pub struct Migration;
+
+#[async_trait::async_trait]
+impl MigrationTrait for Migration {
+  async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+    manager
+      .create_table(
+        Table::create()
+          .table(Accounts::Table)
+          .if_not_exists()
+          .col(ColumnDef::new(Accounts::Id).uuid().not_null().primary_key())
+          .col(
+            ColumnDef::new(Accounts::Email)
+              .string_len(320)
+              .not_null()
+              .unique_key(),
+          )
+          .col(ColumnDef::new(Accounts::PasswordHash).text().not_null())
+          .col(
+            ColumnDef::new(Accounts::CreatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(Accounts::UpdatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .to_owned(),
+      )
+      .await?;
+
+    manager
+      .create_table(
+        Table::create()
+          .table(AccountSessions::Table)
+          .if_not_exists()
+          .col(
+            ColumnDef::new(AccountSessions::Id)
+              .uuid()
+              .not_null()
+              .primary_key(),
+          )
+          .col(ColumnDef::new(AccountSessions::AccountId).uuid().not_null())
+          .col(
+            ColumnDef::new(AccountSessions::TokenHash)
+              .string_len(64)
+              .not_null()
+              .unique_key(),
+          )
+          .col(
+            ColumnDef::new(AccountSessions::ExpiresAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(AccountSessions::RevokedAt)
+              .timestamp_with_time_zone(),
+          )
+          .col(
+            ColumnDef::new(AccountSessions::CreatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_account_sessions_account")
+              .from(AccountSessions::Table, AccountSessions::AccountId)
+              .to(Accounts::Table, Accounts::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .to_owned(),
+      )
+      .await?;
+    manager
+      .create_index(
+        Index::create()
+          .name("idx_account_sessions_account_id")
+          .table(AccountSessions::Table)
+          .col(AccountSessions::AccountId)
+          .to_owned(),
+      )
+      .await?;
+
+    manager
+      .create_table(
+        Table::create()
+          .table(OauthClients::Table)
+          .if_not_exists()
+          .col(
+            ColumnDef::new(OauthClients::Id)
+              .uuid()
+              .not_null()
+              .primary_key(),
+          )
+          .col(
+            ColumnDef::new(OauthClients::Name)
+              .string_len(200)
+              .not_null(),
+          )
+          .col(ColumnDef::new(OauthClients::RedirectUris).text().not_null())
+          .col(
+            ColumnDef::new(OauthClients::CreatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .to_owned(),
+      )
+      .await?;
+
+    manager
+      .create_table(
+        Table::create()
+          .table(OauthAuthorizationCodes::Table)
+          .if_not_exists()
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::Id)
+              .uuid()
+              .not_null()
+              .primary_key(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::CodeHash)
+              .string_len(64)
+              .not_null()
+              .unique_key(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::ClientId)
+              .uuid()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::AccountId)
+              .uuid()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::RedirectUri)
+              .text()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::Scope)
+              .text()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::Resource)
+              .text()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::CodeChallenge)
+              .string_len(128)
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::CodeChallengeMethod)
+              .string_len(16)
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::ExpiresAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::ConsumedAt)
+              .timestamp_with_time_zone(),
+          )
+          .col(
+            ColumnDef::new(OauthAuthorizationCodes::CreatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_oauth_codes_client")
+              .from(
+                OauthAuthorizationCodes::Table,
+                OauthAuthorizationCodes::ClientId,
+              )
+              .to(OauthClients::Table, OauthClients::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_oauth_codes_account")
+              .from(
+                OauthAuthorizationCodes::Table,
+                OauthAuthorizationCodes::AccountId,
+              )
+              .to(Accounts::Table, Accounts::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .to_owned(),
+      )
+      .await?;
+
+    manager
+      .create_table(
+        Table::create()
+          .table(OauthRefreshTokens::Table)
+          .if_not_exists()
+          .col(
+            ColumnDef::new(OauthRefreshTokens::Id)
+              .uuid()
+              .not_null()
+              .primary_key(),
+          )
+          .col(
+            ColumnDef::new(OauthRefreshTokens::FamilyId)
+              .uuid()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthRefreshTokens::TokenHash)
+              .string_len(64)
+              .not_null()
+              .unique_key(),
+          )
+          .col(
+            ColumnDef::new(OauthRefreshTokens::AccountId)
+              .uuid()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthRefreshTokens::ClientId)
+              .uuid()
+              .not_null(),
+          )
+          .col(ColumnDef::new(OauthRefreshTokens::Scope).text().not_null())
+          .col(
+            ColumnDef::new(OauthRefreshTokens::Resource)
+              .text()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthRefreshTokens::ExpiresAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthRefreshTokens::RevokedAt)
+              .timestamp_with_time_zone(),
+          )
+          .col(ColumnDef::new(OauthRefreshTokens::ReplacedById).uuid())
+          .col(
+            ColumnDef::new(OauthRefreshTokens::CreatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_oauth_refresh_client")
+              .from(OauthRefreshTokens::Table, OauthRefreshTokens::ClientId)
+              .to(OauthClients::Table, OauthClients::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_oauth_refresh_account")
+              .from(OauthRefreshTokens::Table, OauthRefreshTokens::AccountId)
+              .to(Accounts::Table, Accounts::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .to_owned(),
+      )
+      .await?;
+
+    manager
+      .create_table(
+        Table::create()
+          .table(OauthAccessTokens::Table)
+          .if_not_exists()
+          .col(
+            ColumnDef::new(OauthAccessTokens::Jti)
+              .uuid()
+              .not_null()
+              .primary_key(),
+          )
+          .col(ColumnDef::new(OauthAccessTokens::FamilyId).uuid())
+          .col(
+            ColumnDef::new(OauthAccessTokens::AccountId)
+              .uuid()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAccessTokens::ClientId)
+              .uuid()
+              .not_null(),
+          )
+          .col(ColumnDef::new(OauthAccessTokens::Scope).text().not_null())
+          .col(
+            ColumnDef::new(OauthAccessTokens::Resource)
+              .text()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAccessTokens::ExpiresAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(OauthAccessTokens::RevokedAt)
+              .timestamp_with_time_zone(),
+          )
+          .col(
+            ColumnDef::new(OauthAccessTokens::CreatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_oauth_access_client")
+              .from(OauthAccessTokens::Table, OauthAccessTokens::ClientId)
+              .to(OauthClients::Table, OauthClients::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_oauth_access_account")
+              .from(OauthAccessTokens::Table, OauthAccessTokens::AccountId)
+              .to(Accounts::Table, Accounts::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .to_owned(),
+      )
+      .await?;
+
+    manager
+      .create_table(
+        Table::create()
+          .table(Devices::Table)
+          .if_not_exists()
+          .col(ColumnDef::new(Devices::Id).uuid().not_null().primary_key())
+          .col(ColumnDef::new(Devices::AccountId).uuid().not_null())
+          .col(ColumnDef::new(Devices::Name).string_len(100).not_null())
+          .col(ColumnDef::new(Devices::PublicKey).text().not_null())
+          .col(ColumnDef::new(Devices::Status).string_len(16).not_null())
+          .col(
+            ColumnDef::new(Devices::CreatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .col(
+            ColumnDef::new(Devices::UpdatedAt)
+              .timestamp_with_time_zone()
+              .not_null(),
+          )
+          .col(ColumnDef::new(Devices::RevokedAt).timestamp_with_time_zone())
+          .foreign_key(
+            ForeignKey::create()
+              .name("fk_devices_account")
+              .from(Devices::Table, Devices::AccountId)
+              .to(Accounts::Table, Accounts::Id)
+              .on_delete(ForeignKeyAction::Cascade),
+          )
+          .to_owned(),
+      )
+      .await?;
+    manager
+      .create_index(
+        Index::create()
+          .name("idx_devices_account_id")
+          .table(Devices::Table)
+          .col(Devices::AccountId)
+          .to_owned(),
+      )
+      .await?;
+
+    Ok(())
+  }
+
+  async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+    macro_rules! drop_table {
+      ($table:expr) => {
+        manager
+          .drop_table(Table::drop().table($table).if_exists().to_owned())
+          .await?;
+      };
+    }
+    drop_table!(Devices::Table);
+    drop_table!(OauthAccessTokens::Table);
+    drop_table!(OauthRefreshTokens::Table);
+    drop_table!(OauthAuthorizationCodes::Table);
+    drop_table!(OauthClients::Table);
+    drop_table!(AccountSessions::Table);
+    drop_table!(Accounts::Table);
+    Ok(())
+  }
+}
+
+#[derive(DeriveIden)]
+enum Accounts {
+  Table,
+  Id,
+  Email,
+  PasswordHash,
+  CreatedAt,
+  UpdatedAt,
+}
+
+#[derive(DeriveIden)]
+enum AccountSessions {
+  Table,
+  Id,
+  AccountId,
+  TokenHash,
+  ExpiresAt,
+  RevokedAt,
+  CreatedAt,
+}
+
+#[derive(DeriveIden)]
+enum OauthClients {
+  Table,
+  Id,
+  Name,
+  RedirectUris,
+  CreatedAt,
+}
+
+#[derive(DeriveIden)]
+enum OauthAuthorizationCodes {
+  Table,
+  Id,
+  CodeHash,
+  ClientId,
+  AccountId,
+  RedirectUri,
+  Scope,
+  Resource,
+  CodeChallenge,
+  CodeChallengeMethod,
+  ExpiresAt,
+  ConsumedAt,
+  CreatedAt,
+}
+
+#[derive(DeriveIden)]
+enum OauthRefreshTokens {
+  Table,
+  Id,
+  FamilyId,
+  TokenHash,
+  AccountId,
+  ClientId,
+  Scope,
+  Resource,
+  ExpiresAt,
+  RevokedAt,
+  ReplacedById,
+  CreatedAt,
+}
+
+#[derive(DeriveIden)]
+enum OauthAccessTokens {
+  Table,
+  Jti,
+  FamilyId,
+  AccountId,
+  ClientId,
+  Scope,
+  Resource,
+  ExpiresAt,
+  RevokedAt,
+  CreatedAt,
+}
+
+#[derive(DeriveIden)]
+enum Devices {
+  Table,
+  Id,
+  AccountId,
+  Name,
+  PublicKey,
+  Status,
+  CreatedAt,
+  UpdatedAt,
+  RevokedAt,
+}

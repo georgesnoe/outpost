@@ -1,8 +1,10 @@
+mod auth;
 mod config;
 mod database;
 mod error;
 mod logging;
 mod server;
+mod state;
 
 use tracing::{error, info};
 
@@ -17,6 +19,8 @@ async fn main() {
 }
 
 async fn run() -> Result<(), AppError> {
+  // Runtime-only environment loading. Configuration is never baked at build
+  // time; a missing or invalid value fails startup before binding a socket.
   match dotenvy::dotenv() {
     Ok(_) => {}
     Err(dotenvy::Error::Io(error))
@@ -35,8 +39,9 @@ async fn run() -> Result<(), AppError> {
     target: "outpost::technical",
     version = env!("CARGO_PKG_VERSION"),
     bind_address = %config.server.bind_address,
+    public_url = %config.auth.public_url,
     audit_retention_ms = config.audit.retention.as_millis(),
-    token_signing_key_configured = config.security.token_signing_key.is_some(),
+    oauth_scopes = ?config.auth.scopes,
     "starting Outpost backend"
   );
 
@@ -51,6 +56,6 @@ async fn run() -> Result<(), AppError> {
   database::run_migrations(&database).await?;
   info!(target: "outpost::technical", "database connection established and migrations applied");
 
-  server::run(config.server, database).await?;
+  server::run(config.server, config.auth, database).await?;
   Ok(())
 }
