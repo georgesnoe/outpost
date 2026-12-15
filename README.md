@@ -21,11 +21,11 @@ through an Outpost-hosted MCP service.
 2. Review the PostgreSQL credentials and change `POSTGRES_PASSWORD`.
 3. Start the database:
 
-       docker compose up -d postgres
+   docker compose up -d postgres
 
 4. Wait until it is healthy:
 
-       docker compose ps
+   docker compose ps
 
 PostgreSQL data is stored in the named volume `outpost-postgres-data` and
 survives container recreation. The database port is published on loopback only.
@@ -43,8 +43,8 @@ requests.
 
 Health endpoints:
 
-- `GET /health/live`
-- `GET /health/ready` (also checks PostgreSQL)
+- `GET /api/health/live`
+- `GET /api/health/ready` (also checks PostgreSQL)
 
 Stop PostgreSQL without deleting its data:
 

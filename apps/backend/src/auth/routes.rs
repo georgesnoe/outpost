@@ -65,11 +65,11 @@ struct LoginResponse {
 
 pub fn router() -> Router<AppState> {
   Router::new()
-    .route("/auth/register", post(register))
-    .route("/auth/login", post(login))
-    .route("/auth/logout", post(logout))
-    .route("/auth/me", get(me))
-    .route("/auth/password", post(change_password))
+    .route("/api/auth/register", post(register))
+    .route("/api/auth/login", post(login))
+    .route("/api/auth/logout", post(logout))
+    .route("/api/auth/me", get(me))
+    .route("/api/auth/password", post(change_password))
 }
 
 async fn register(

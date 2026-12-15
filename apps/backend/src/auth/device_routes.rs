@@ -16,8 +16,8 @@ use crate::{
 
 pub fn router() -> Router<AppState> {
   Router::new()
-    .route("/devices", get(list_devices).post(register_device))
-    .route("/devices/{id}", delete(revoke_device))
+    .route("/api/devices", get(list_devices).post(register_device))
+    .route("/api/devices/{id}", delete(revoke_device))
 }
 
 #[derive(Deserialize)]

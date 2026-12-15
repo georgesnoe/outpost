@@ -67,11 +67,16 @@ OAuth, and device tables.
 
 ## Health endpoints
 
-- `GET /health/live`: process liveness.
-- `GET /health/ready`: checks PostgreSQL connectivity.
+- `GET /api/health/live`: process liveness.
+- `GET /api/health/ready`: checks PostgreSQL connectivity.
 
 Both return HTTP 204 when healthy. Readiness returns HTTP 503 when PostgreSQL
 cannot be reached.
+
+All application API routes are served under `/api/`. The only exceptions are
+MCP-related routes — `/mcp`, the OAuth 2.1 authorization-server endpoints
+(`/oauth/*`), and OAuth/MCP discovery documents (`/.well-known/*`) — which stay
+at the root paths required by the MCP and OAuth specifications.
 
 ## Account authentication
 
@@ -81,13 +86,13 @@ only as SHA-256 hashes. Clients may send the session token as
 `Authorization: Bearer <token>` or via the `outpost_session` cookie
 (`HttpOnly`, `SameSite=Lax`, `Secure` when the public URL is HTTPS).
 
-| Method | Path             | Description                                                    |
-| ------ | ---------------- | -------------------------------------------------------------- |
-| `POST` | `/auth/register` | Create an account.                                             |
-| `POST` | `/auth/login`    | Verify credentials, return a session token and set the cookie. |
-| `POST` | `/auth/logout`   | Revoke the current session and clear the cookie.               |
-| `GET`  | `/auth/me`       | Return the authenticated account.                              |
-| `POST` | `/auth/password` | Change the password; revokes all sessions.                     |
+| Method | Path                 | Description                                                    |
+| ------ | -------------------- | -------------------------------------------------------------- |
+| `POST` | `/api/auth/register` | Create an account.                                             |
+| `POST` | `/api/auth/login`    | Verify credentials, return a session token and set the cookie. |
+| `POST` | `/api/auth/logout`   | Revoke the current session and clear the cookie.               |
+| `GET`  | `/api/auth/me`       | Return the authenticated account.                              |
+| `POST` | `/api/auth/password` | Change the password; revokes all sessions.                     |
 
 Error responses use a single JSON envelope:
 `{"error":{"code","message","retryable","details"}}`.
@@ -133,15 +138,15 @@ is future work.
 
 ## Device authentication
 
-Devices authenticate over the WebSocket endpoint `GET /ws/device` using
+Devices authenticate over the WebSocket endpoint `GET /api/ws/device` using
 Ed25519 challenge-response.
 
-| Method   | Path            | Description                                            |
-| -------- | --------------- | ------------------------------------------------------ |
-| `GET`    | `/devices`      | List devices for the authenticated account.            |
-| `POST`   | `/devices`      | Register a device with a base64url Ed25519 public key. |
-| `DELETE` | `/devices/{id}` | Revoke a device.                                       |
-| `GET`    | `/ws/device`    | Challenge-response authentication WebSocket.           |
+| Method   | Path                | Description                                            |
+| -------- | ------------------- | ------------------------------------------------------ |
+| `GET`    | `/api/devices`      | List devices for the authenticated account.            |
+| `POST`   | `/api/devices`      | Register a device with a base64url Ed25519 public key. |
+| `DELETE` | `/api/devices/{id}` | Revoke a device.                                       |
+| `GET`    | `/api/ws/device`    | Challenge-response authentication WebSocket.           |
 
 Protocol:
 

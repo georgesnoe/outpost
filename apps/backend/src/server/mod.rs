@@ -51,9 +51,9 @@ pub async fn run(
 
 pub fn router(state: AppState) -> Router {
   Router::new()
-    .route("/health/live", get(liveness))
-    .route("/health/ready", get(readiness))
-    .route("/ws/device", any(device_ws::device_ws))
+    .route("/api/health/live", get(liveness))
+    .route("/api/health/ready", get(readiness))
+    .route("/api/ws/device", any(device_ws::device_ws))
     .merge(auth_routes::router())
     .merge(oauth_routes::router())
     .merge(device_routes::router())
@@ -197,7 +197,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "POST",
-        "/auth/register",
+        "/api/auth/register",
         None,
         Some(json!({"email": "Person@Example.com", "password": PASSWORD})),
       ))
@@ -211,7 +211,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "POST",
-        "/auth/register",
+        "/api/auth/register",
         None,
         Some(json!({"email": "person@example.com", "password": PASSWORD})),
       ))
@@ -223,7 +223,7 @@ mod tests {
 
     let unauthenticated = app
       .clone()
-      .oneshot(json_request("GET", "/auth/me", None, None))
+      .oneshot(json_request("GET", "/api/auth/me", None, None))
       .await
       .unwrap();
     assert_eq!(unauthenticated.status(), StatusCode::UNAUTHORIZED);
@@ -238,7 +238,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "POST",
-        "/auth/login",
+        "/api/auth/login",
         None,
         Some(json!({"email": "person@example.com", "password": PASSWORD})),
       ))
@@ -259,7 +259,7 @@ mod tests {
 
     let me = app
       .clone()
-      .oneshot(json_request("GET", "/auth/me", Some(&token), None))
+      .oneshot(json_request("GET", "/api/auth/me", Some(&token), None))
       .await
       .unwrap();
     assert_eq!(me.status(), StatusCode::OK);
@@ -267,7 +267,7 @@ mod tests {
 
     let cookie_request = Request::builder()
       .method("GET")
-      .uri("/auth/me")
+      .uri("/api/auth/me")
       .header("cookie", format!("outpost_session={token}"))
       .body(Body::empty())
       .unwrap();
@@ -276,13 +276,13 @@ mod tests {
 
     let logout = app
       .clone()
-      .oneshot(json_request("POST", "/auth/logout", Some(&token), None))
+      .oneshot(json_request("POST", "/api/auth/logout", Some(&token), None))
       .await
       .unwrap();
     assert_eq!(logout.status(), StatusCode::NO_CONTENT);
     let me = app
       .clone()
-      .oneshot(json_request("GET", "/auth/me", Some(&token), None))
+      .oneshot(json_request("GET", "/api/auth/me", Some(&token), None))
       .await
       .unwrap();
     assert_eq!(me.status(), StatusCode::UNAUTHORIZED);
@@ -352,7 +352,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "POST",
-        "/auth/register",
+        "/api/auth/register",
         None,
         Some(json!({"email": "person@example.com", "password": PASSWORD})),
       ))
@@ -362,7 +362,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "POST",
-        "/auth/login",
+        "/api/auth/login",
         None,
         Some(json!({"email": "person@example.com", "password": PASSWORD})),
       ))
@@ -543,7 +543,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "POST",
-        "/devices",
+        "/api/devices",
         Some(&session),
         Some(json!({"name": "Laptop", "public_key": public_key})),
       ))
@@ -556,7 +556,7 @@ mod tests {
 
     let list = app
       .clone()
-      .oneshot(json_request("GET", "/devices", Some(&session), None))
+      .oneshot(json_request("GET", "/api/devices", Some(&session), None))
       .await
       .unwrap();
     assert_eq!(list.status(), StatusCode::OK);
@@ -566,7 +566,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "DELETE",
-        &format!("/devices/{device_id}"),
+        &format!("/api/devices/{device_id}"),
         Some(&session),
         None,
       ))
@@ -577,7 +577,7 @@ mod tests {
       .clone()
       .oneshot(json_request(
         "DELETE",
-        &format!("/devices/{device_id}"),
+        &format!("/api/devices/{device_id}"),
         Some(&session),
         None,
       ))
@@ -612,9 +612,10 @@ mod tests {
       let _ = axum::serve(listener, app).await;
     });
 
-    let (mut socket, _) = connect_async(format!("ws://{address}/ws/device"))
-      .await
-      .unwrap();
+    let (mut socket, _) =
+      connect_async(format!("ws://{address}/api/ws/device"))
+        .await
+        .unwrap();
     let challenge_message = socket.next().await.unwrap().unwrap();
     let WsMessage::Text(challenge_text) = challenge_message else {
       panic!("expected text challenge");
@@ -651,7 +652,7 @@ mod tests {
 
     auth.revoke_device(&session, device.id).await.unwrap();
     let (mut revoked_socket, _) =
-      connect_async(format!("ws://{address}/ws/device"))
+      connect_async(format!("ws://{address}/api/ws/device"))
         .await
         .unwrap();
     let challenge_message = revoked_socket.next().await.unwrap().unwrap();
@@ -694,13 +695,13 @@ mod tests {
     let app = router(test_state());
     let live = app
       .clone()
-      .oneshot(json_request("GET", "/health/live", None, None))
+      .oneshot(json_request("GET", "/api/health/live", None, None))
       .await
       .unwrap();
     assert_eq!(live.status(), StatusCode::NO_CONTENT);
     let ready = app
       .clone()
-      .oneshot(json_request("GET", "/health/ready", None, None))
+      .oneshot(json_request("GET", "/api/health/ready", None, None))
       .await
       .unwrap();
     assert_eq!(ready.status(), StatusCode::SERVICE_UNAVAILABLE);
