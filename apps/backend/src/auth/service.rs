@@ -344,12 +344,7 @@ impl AuthService {
     let now = self.now();
     self
       .store
-      .update_account_password(account.id, password_hash, now)
-      .await
-      .map_err(|error| self.map_store_error(error))?;
-    self
-      .store
-      .revoke_all_sessions(account.id, now)
+      .change_password_and_revoke_sessions(account.id, password_hash, now)
       .await
       .map_err(|error| self.map_store_error(error))?;
     tracing::info!(
@@ -561,12 +556,17 @@ impl AuthService {
     let code_hash = sha256_hex(code);
     let stored = self
       .store
-      .consume_authorization_code(&code_hash, now)
+      .find_authorization_code_by_hash(&code_hash)
       .await
       .map_err(|error| self.map_store_error(error))?
       .ok_or_else(|| AuthError::InvalidGrant {
         message: "authorization code is invalid or already used".to_owned(),
       })?;
+    if stored.consumed_at.is_some() {
+      return Err(AuthError::InvalidGrant {
+        message: "authorization code has already been used".to_owned(),
+      });
+    }
     if stored.client_id != client_id {
       return Err(AuthError::InvalidGrant {
         message: "authorization code was issued to a different client"
@@ -592,16 +592,14 @@ impl AuthService {
       });
     }
     let family_id = new_id();
-    let (access_token, _) = self
-      .issue_access_token(
-        stored.account_id,
-        client_id,
-        &stored.scope,
-        &stored.resource,
-        Some(family_id),
-        now,
-      )
-      .await?;
+    let (access_token, access_record, _) = self.build_access_token(
+      stored.account_id,
+      client_id,
+      &stored.scope,
+      &stored.resource,
+      Some(family_id),
+      now,
+    )?;
     let refresh_token_value = random_token();
     let refresh_token = RefreshToken {
       id: new_id(),
@@ -618,11 +616,22 @@ impl AuthService {
       replaced_by_id: None,
       created_at: now,
     };
-    self
+    let exchanged = self
       .store
-      .create_refresh_token(refresh_token)
+      .exchange_authorization_code(
+        &code_hash,
+        access_record,
+        refresh_token,
+        now,
+      )
       .await
       .map_err(|error| self.map_store_error(error))?;
+    if !exchanged {
+      return Err(AuthError::InvalidGrant {
+        message: "authorization code is invalid, expired, or already used"
+          .to_owned(),
+      });
+    }
     tracing::info!(
       target: "outpost::audit",
       event = "oauth.tokens_issued",
@@ -667,12 +676,7 @@ impl AuthService {
       if stored.replaced_by_id.is_some() {
         self
           .store
-          .revoke_refresh_family(stored.family_id, now)
-          .await
-          .map_err(|error| self.map_store_error(error))?;
-        self
-          .store
-          .revoke_access_tokens_for_family(stored.family_id, now)
+          .revoke_oauth_token_family(stored.family_id, now)
           .await
           .map_err(|error| self.map_store_error(error))?;
         tracing::warn!(
@@ -724,21 +728,32 @@ impl AuthService {
       replaced_by_id: None,
       created_at: now,
     };
-    self
+    let (access_token, access_record, _) = self.build_access_token(
+      stored.account_id,
+      client_id,
+      &effective_scope,
+      &stored.resource,
+      Some(stored.family_id),
+      now,
+    )?;
+    let rotated = self
       .store
-      .rotate_refresh_token(stored.id, replacement, now)
+      .rotate_refresh_token(stored.id, replacement, access_record, now)
       .await
       .map_err(|error| self.map_store_error(error))?;
-    let (access_token, _) = self
-      .issue_access_token(
-        stored.account_id,
-        client_id,
-        &effective_scope,
-        &stored.resource,
-        Some(stored.family_id),
-        now,
-      )
-      .await?;
+    if !rotated {
+      // The store revoked the family atomically with the failed rotation.
+      tracing::warn!(
+        target: "outpost::audit",
+        event = "oauth.refresh_token_reuse_detected",
+        account_id = %stored.account_id,
+        client_id = %client_id,
+        "concurrent refresh token reuse detected; token family revoked"
+      );
+      return Err(AuthError::InvalidGrant {
+        message: "refresh token has already been used".to_owned(),
+      });
+    }
     tracing::info!(
       target: "outpost::audit",
       event = "oauth.tokens_refreshed",
@@ -776,17 +791,7 @@ impl AuthService {
       if client_id.is_none_or(|id| id == stored.client_id) {
         self
           .store
-          .revoke_refresh_token(stored.id, now)
-          .await
-          .map_err(|error| self.map_store_error(error))?;
-        self
-          .store
-          .revoke_refresh_family(stored.family_id, now)
-          .await
-          .map_err(|error| self.map_store_error(error))?;
-        self
-          .store
-          .revoke_access_tokens_for_family(stored.family_id, now)
+          .revoke_oauth_token_family(stored.family_id, now)
           .await
           .map_err(|error| self.map_store_error(error))?;
         tracing::info!(
@@ -869,7 +874,7 @@ impl AuthService {
       .ok_or(AuthError::InvalidClient)
   }
 
-  async fn issue_access_token(
+  fn build_access_token(
     &self,
     account_id: Uuid,
     client_id: Uuid,
@@ -877,7 +882,7 @@ impl AuthService {
     resource: &str,
     family_id: Option<Uuid>,
     now: DateTime<Utc>,
-  ) -> Result<(String, DateTime<Utc>), AuthError> {
+  ) -> Result<(String, AccessTokenRecord, DateTime<Utc>), AuthError> {
     let jti = new_id();
     let expires_at = now
       + Duration::from_std(self.config.access_token_ttl)
@@ -904,12 +909,7 @@ impl AuthService {
       revoked_at: None,
       created_at: now,
     };
-    self
-      .store
-      .create_access_token(record)
-      .await
-      .map_err(|error| self.map_store_error(error))?;
-    Ok((token, expires_at))
+    Ok((token, record, expires_at))
   }
 
   pub async fn register_device(
@@ -1432,7 +1432,7 @@ mod tests {
         .await
         .unwrap_err(),
       AuthError::InvalidGrant {
-        message: "authorization code is invalid or already used".to_owned()
+        message: "authorization code has already been used".to_owned()
       }
     );
 

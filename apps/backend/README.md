@@ -65,6 +65,32 @@ The PostgreSQL 17 Alpine container stores its data in the named volume
 Migrations run automatically on startup and create the account, session,
 OAuth, and device tables.
 
+### PostgreSQL integration tests
+
+The authentication store includes integration tests for transaction boundaries
+and concurrent one-time operations. They are ignored by the default test run
+because they require a dedicated database.
+
+Create an isolated test database once:
+
+```powershell
+docker compose exec -T postgres psql -U outpost -d postgres -c "CREATE DATABASE outpost_test;"
+```
+
+Set `OUTPOST_TEST_DATABASE_URL` to the connection URL for that database. Do not
+point it at a database containing development or user data, and do not commit
+the URL:
+
+```powershell
+$env:OUTPOST_TEST_DATABASE_URL = "postgres://<user>:<password>@127.0.0.1:5432/outpost_test"
+cargo test --workspace postgres_tests -- --ignored --test-threads=1
+```
+
+The suite verifies password/session updates in one transaction, single-winner
+refresh-token rotation, rollback when token insertion fails, single-use
+authorization-code exchange under concurrency, and rollback of code
+consumption if token insertion fails.
+
 ## Health endpoints
 
 - `GET /api/health/live`: process liveness.

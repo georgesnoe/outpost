@@ -86,7 +86,7 @@ impl AuthStore for MemoryAuthStore {
     )
   }
 
-  async fn update_account_password(
+  async fn change_password_and_revoke_sessions(
     &self,
     id: Uuid,
     password_hash: String,
@@ -99,6 +99,11 @@ impl AuthStore for MemoryAuthStore {
       .ok_or_else(|| StoreError::Unexpected("account not found".to_owned()))?;
     account.password_hash = password_hash;
     account.updated_at = now;
+    for session in data.sessions.values_mut() {
+      if session.account_id == id && session.revoked_at.is_none() {
+        session.revoked_at = Some(now);
+      }
+    }
     Ok(())
   }
 
@@ -134,19 +139,6 @@ impl AuthStore for MemoryAuthStore {
     Ok(())
   }
 
-  async fn revoke_all_sessions(
-    &self,
-    account_id: Uuid,
-    now: DateTime<Utc>,
-  ) -> Result<(), StoreError> {
-    for session in self.write().sessions.values_mut() {
-      if session.account_id == account_id && session.revoked_at.is_none() {
-        session.revoked_at = Some(now);
-      }
-    }
-    Ok(())
-  }
-
   async fn create_oauth_client(
     &self,
     client: OAuthClient,
@@ -170,38 +162,31 @@ impl AuthStore for MemoryAuthStore {
     Ok(())
   }
 
-  async fn consume_authorization_code(
+  async fn find_authorization_code_by_hash(
     &self,
     code_hash: &str,
-    now: DateTime<Utc>,
   ) -> Result<Option<AuthorizationCode>, StoreError> {
-    let mut data = self.write();
-    let Some(code) = data.codes.get_mut(code_hash) else {
-      return Ok(None);
-    };
-    if code.consumed_at.is_some() {
-      return Ok(None);
-    }
-    code.consumed_at = Some(now);
-    Ok(Some(code.clone()))
+    Ok(self.read().codes.get(code_hash).cloned())
   }
 
-  async fn create_refresh_token(
+  async fn exchange_authorization_code(
     &self,
-    token: RefreshToken,
-  ) -> Result<(), StoreError> {
+    code_hash: &str,
+    access_token: AccessTokenRecord,
+    refresh_token: RefreshToken,
+    now: DateTime<Utc>,
+  ) -> Result<bool, StoreError> {
     let mut data = self.write();
-    if data
-      .refresh_tokens
-      .values()
-      .any(|existing| existing.token_hash == token.token_hash)
-    {
-      return Err(StoreError::Conflict(
-        "refresh token already exists".to_owned(),
-      ));
+    let Some(code) = data.codes.get_mut(code_hash) else {
+      return Ok(false);
+    };
+    if code.consumed_at.is_some() || code.expires_at <= now {
+      return Ok(false);
     }
-    data.refresh_tokens.insert(token.id, token);
-    Ok(())
+    code.consumed_at = Some(now);
+    data.access_tokens.insert(access_token.jti, access_token);
+    data.refresh_tokens.insert(refresh_token.id, refresh_token);
+    Ok(true)
   }
 
   async fn find_refresh_token_by_hash(
@@ -222,62 +207,39 @@ impl AuthStore for MemoryAuthStore {
     &self,
     old_id: Uuid,
     replacement: RefreshToken,
+    access_token: AccessTokenRecord,
     now: DateTime<Utc>,
-  ) -> Result<(), StoreError> {
+  ) -> Result<bool, StoreError> {
     let mut data = self.write();
-    let old = data.refresh_tokens.get_mut(&old_id).ok_or_else(|| {
-      StoreError::Unexpected("refresh token not found".to_owned())
-    })?;
+    let Some(old) = data.refresh_tokens.get_mut(&old_id) else {
+      return Ok(false);
+    };
+    if old.revoked_at.is_some() {
+      return Ok(false);
+    }
     old.revoked_at = Some(now);
     old.replaced_by_id = Some(replacement.id);
     data.refresh_tokens.insert(replacement.id, replacement);
-    Ok(())
+    data.access_tokens.insert(access_token.jti, access_token);
+    Ok(true)
   }
 
-  async fn revoke_refresh_token(
-    &self,
-    id: Uuid,
-    now: DateTime<Utc>,
-  ) -> Result<(), StoreError> {
-    if let Some(token) = self.write().refresh_tokens.get_mut(&id)
-      && token.revoked_at.is_none()
-    {
-      token.revoked_at = Some(now);
-    }
-    Ok(())
-  }
-
-  async fn revoke_refresh_family(
+  async fn revoke_oauth_token_family(
     &self,
     family_id: Uuid,
     now: DateTime<Utc>,
   ) -> Result<(), StoreError> {
-    for token in self.write().refresh_tokens.values_mut() {
+    let mut data = self.write();
+    for token in data.refresh_tokens.values_mut() {
       if token.family_id == family_id && token.revoked_at.is_none() {
         token.revoked_at = Some(now);
       }
     }
-    Ok(())
-  }
-
-  async fn revoke_access_tokens_for_family(
-    &self,
-    family_id: Uuid,
-    now: DateTime<Utc>,
-  ) -> Result<(), StoreError> {
-    for token in self.write().access_tokens.values_mut() {
+    for token in data.access_tokens.values_mut() {
       if token.family_id == Some(family_id) && token.revoked_at.is_none() {
         token.revoked_at = Some(now);
       }
     }
-    Ok(())
-  }
-
-  async fn create_access_token(
-    &self,
-    token: AccessTokenRecord,
-  ) -> Result<(), StoreError> {
-    self.write().access_tokens.insert(token.jti, token);
     Ok(())
   }
 
