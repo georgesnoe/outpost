@@ -27,6 +27,20 @@ export const auth = betterAuth({
   baseURL: appConfig.url,
   // The browser-based consent flow runs on the public origin.
   trustedOrigins: [appConfig.url],
+  // Keep rate limiting active in development and production. This matters
+  // because anonymous RFC 7591 registration is intentionally enabled below.
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+  },
+  // Cloudflare Tunnel overwrites this header at the edge. Do not expose the
+  // origin directly, otherwise callers could spoof the IP used for rate limits.
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: ["cf-connecting-ip"],
+    },
+  },
   disabledPaths: ["/token"],
   database: drizzleAdapter(db, {
     provider: "sqlite",
@@ -42,6 +56,23 @@ export const auth = betterAuth({
       consentPage: "/consent.html",
       signup: { page: "/sign-up.html" },
       resource: MCP_RESOURCE,
+      // Compatibility fallback for MCP clients that require RFC 7591 DCR.
+      // CIMD remains enabled below and is still preferred where supported.
+      allowDynamicClientRegistration: true,
+      allowUnauthenticatedClientRegistration: true,
+      clientRegistrationDefaultApplicationType: "infer",
+      // Keep the existing OIDC identity and refresh-token capabilities while
+      // avoiding any broader scopes for anonymously registered clients.
+      clientRegistrationDefaultScopes: [
+        "openid",
+        "profile",
+        "email",
+        "offline_access",
+      ],
+      // OAuth Provider's per-endpoint limit is 5 registrations per IP/minute.
+      rateLimit: {
+        register: { window: 60, max: 5 },
+      },
     }),
     cimd({
       fetchClientMetadataResource,

@@ -34,8 +34,8 @@ const mcpServerHandler = createMcpHandler(
     return mcpServer;
   },
   {
-    // MCP 2026-07-28 only: no session-oriented legacy protocol.
-    legacy: "reject",
+    // Keep modern 2026-07-28 support while serving 2025-era clients (including Gemini) through the SDK's stateless Streamable HTTP compatibility path. This does not create server-side sessions; GET/DELETE remain unsupported.
+    legacy: "stateless",
   },
 );
 
